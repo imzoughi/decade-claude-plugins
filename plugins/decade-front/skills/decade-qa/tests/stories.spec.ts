@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // Decade : joue chaque story Storybook comme un test (rendu, fonction play, accessibilité axe, débordement),
 // en clair et en sombre, à la plus petite et à la plus grande largeur de decade.config.json.
 // Copié par /build-front dans tests/. Ne pas modifier dans le projet : les règles viennent du plugin.
@@ -6,16 +7,35 @@
 //   npm run test:stories -- -g "Drawer"     les stories d'un composant (filtre sur le titre)
 //   Windows PowerShell : npx playwright test tests/stories.spec.ts -g "Drawer"  (PowerShell avale le « -- » de npm)
 //
+// Rapide : une page par processus de test, réutilisée d'une story à l'autre (cache du navigateur), et une seule
+// ouverture par story. Le rendu, la fonction play et axe de Storybook tournent à l'ouverture (clair, plus petite
+// largeur) ; les autres combinaisons (sombre, grande largeur) changent le thème et la largeur sur place, puis
+// rejouent axe et le débordement sans recharger.
+//
 // Storybook doit tourner (npm run storybook). Sinon le test échoue tout de suite avec « STORYBOOK INJOIGNABLE » :
 // le contrôleur QA rend alors le verdict BLOQUÉ, jamais VERT.
-import { test, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-// 90 s par test : au premier passage, Storybook (Vite) compile chaque story à la demande.
-test.describe.configure({ mode: 'parallel', timeout: 90_000 });
-
 const SB = process.env.STORYBOOK_URL ?? 'http://localhost:6006';
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+// Une page par processus de test, gardée d'une story à l'autre.
+const test = base.extend<object, { sb: Page }>({
+  sb: [
+    async ({ browser }, use) => {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      await use(page);
+      await context.close();
+    },
+    { scope: 'worker' },
+  ],
+});
+// 90 s par story : au premier passage, Storybook (Vite) compile chaque story à la demande.
+test.describe.configure({ mode: 'parallel', timeout: 90_000 });
 
 type Entry = { id: string; title: string; name: string; type: string; tags?: string[] };
 
@@ -49,60 +69,92 @@ if (!index) {
 } else {
   const stories = Object.values(index.entries).filter((e) => e.type === 'story' && !(e.tags ?? []).includes('skip-test'));
   for (const s of stories) {
-    for (const largeur of LARGEURS) {
-      for (const theme of THEMES) {
-        test(`${s.title} › ${s.name} · ${largeur} · ${theme}`, async ({ page }) => {
-          const r = await jouer(page, s.id, largeur, theme);
-          expect(r.problemes, r.problemes.join('\n')).toEqual([]);
-        });
-      }
-    }
+    test(`${s.title} › ${s.name}`, async ({ sb }) => {
+      const problemes = await jouer(sb, s.id);
+      expect(problemes, problemes.join('\n')).toEqual([]);
+    });
   }
 }
 
-async function jouer(page: Page, id: string, largeur: number, theme: string) {
+// L’écoute des événements de Storybook est installée une seule fois par page.
+const pretes = new WeakSet<Page>();
+
+async function jouer(page: Page, id: string): Promise<string[]> {
   const problemes: string[] = [];
-  page.on('pageerror', (e) => problemes.push(`erreur JavaScript : ${e.message}`));
-  await page.setViewportSize({ width: largeur, height: 900 });
-  await page.addInitScript(() => {
-    const w = window as unknown as Record<string, unknown> & { __decade: { evenements: [string, unknown][] } };
-    w.__decade = { evenements: [] };
-    let canal: { emit: (n: string, ...a: unknown[]) => unknown } | undefined;
-    Object.defineProperty(w, '__STORYBOOK_ADDONS_CHANNEL__', {
-      configurable: true,
-      get: () => canal,
-      set: (v) => {
-        canal = v;
-        const emit = v.emit.bind(v);
-        v.emit = (nom: string, ...args: unknown[]) => {
-          if (/^(playFunctionThrewException|storyThrewException|storyErrored|storyMissing|storyFinished)$/.test(nom)) w.__decade.evenements.push([nom, args[0]]);
-          return emit(nom, ...args);
-        };
-      },
-    });
-  });
-  await page.goto(`${SB}/iframe.html?id=${encodeURIComponent(id)}&viewMode=story&globals=theme:${theme}`);
-  const fini = await page
-    .waitForFunction(() => (window as any).__decade?.evenements.some((e: [string]) => e[0] === 'storyFinished'), null, { timeout: 60_000 })
-    .then(() => true, () => false);
-  const evenements: [string, any][] = await page.evaluate(() => (window as any).__decade?.evenements ?? []);
-  if (!fini) problemes.push('la story ne s’est pas terminée en 60 s (rendu bloqué ou fonction play qui attend)');
-  for (const [nom, d] of evenements) {
-    if (nom === 'playFunctionThrewException') problemes.push(`fonction play en échec : ${d?.message ?? d}`);
-    if (nom === 'storyThrewException' || nom === 'storyErrored') problemes.push(`rendu en échec : ${d?.message ?? d?.title ?? d}`);
-    if (nom === 'storyMissing') problemes.push('story introuvable');
-    if (nom === 'storyFinished') {
-      for (const rep of d?.reporters ?? []) {
-        if (rep?.type !== 'a11y') continue;
-        for (const v of rep?.result?.violations ?? []) {
-          if (v.impact === 'serious' || v.impact === 'critical') {
-            problemes.push(`accessibilité (${v.impact}) : ${v.id} — ${v.help} (${v.nodes?.length ?? 0} élément(s))`);
+  const surErreur = (e: Error) => problemes.push(`erreur JavaScript : ${e.message}`);
+  page.on('pageerror', surErreur);
+  try {
+    // 1. Ouverture : clair, plus petite largeur. Rendu, fonction play et axe de Storybook.
+    await page.setViewportSize({ width: LARGEURS[0], height: 900 });
+    if (!pretes.has(page)) {
+      pretes.add(page);
+      await page.addInitScript(() => {
+      const w = window as any;
+      w.__decade = { evenements: [] };
+      let canal: any;
+      Object.defineProperty(w, '__STORYBOOK_ADDONS_CHANNEL__', {
+        configurable: true,
+        get: () => canal,
+        set: (v) => {
+          canal = v;
+          const emit = v.emit.bind(v);
+          v.emit = (nom: string, ...args: unknown[]) => {
+            if (/^(playFunctionThrewException|storyThrewException|storyErrored|storyMissing|storyFinished)$/.test(nom)) w.__decade.evenements.push([nom, args[0]]);
+            return emit(nom, ...args);
+          };
+        },
+      });
+      });
+    }
+    await page.goto(`${SB}/iframe.html?id=${encodeURIComponent(id)}&viewMode=story&globals=theme:light`);
+    const fini = await page
+      .waitForFunction(() => (window as any).__decade?.evenements.some((e: [string]) => e[0] === 'storyFinished'), null, { timeout: 60_000 })
+      .then(() => true, () => false);
+    const evenements: [string, any][] = await page.evaluate(() => (window as any).__decade?.evenements ?? []);
+    if (!fini) problemes.push('la story ne s’est pas terminée en 60 s (rendu bloqué ou fonction play qui attend)');
+    for (const [nom, d] of evenements) {
+      if (nom === 'playFunctionThrewException') problemes.push(`fonction play en échec : ${d?.message ?? d}`);
+      if (nom === 'storyThrewException' || nom === 'storyErrored') problemes.push(`rendu en échec : ${d?.message ?? d?.title ?? d}`);
+      if (nom === 'storyMissing') problemes.push('story introuvable');
+      if (nom === 'storyFinished') {
+        for (const rep of d?.reporters ?? []) {
+          if (rep?.type !== 'a11y') continue;
+          for (const v of rep?.result?.violations ?? []) {
+            if (v.impact === 'serious' || v.impact === 'critical') {
+              problemes.push(`accessibilité (${v.impact}, clair ${LARGEURS[0]} px) : ${v.id} — ${v.help} (${v.nodes?.length ?? 0} élément(s))`);
+            }
           }
         }
       }
     }
+    if (problemes.length) return problemes;
+    await deborde(page, LARGEURS[0], 'light', problemes);
+
+    // 2. Autres combinaisons, sur place : thème (data-theme) et largeur, puis axe et débordement.
+    for (const largeur of LARGEURS) {
+      for (const theme of THEMES) {
+        if (largeur === LARGEURS[0] && theme === 'light') continue;
+        await page.setViewportSize({ width: largeur, height: 900 });
+        await page.evaluate((t) => {
+          document.documentElement.dataset.theme = t;
+          return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }, theme);
+        const axe = await new AxeBuilder({ page }).include('#storybook-root').withTags(WCAG).analyze();
+        for (const v of axe.violations) {
+          if (v.impact === 'serious' || v.impact === 'critical') {
+            problemes.push(`accessibilité (${v.impact}, ${theme === 'dark' ? 'sombre' : 'clair'} ${largeur} px) : ${v.id} — ${v.help} (${v.nodes.length} élément(s))`);
+          }
+        }
+        await deborde(page, largeur, theme, problemes);
+      }
+    }
+    return problemes;
+  } finally {
+    page.off('pageerror', surErreur);
   }
-  const deborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  if (deborde > 1) problemes.push(`débordement horizontal de ${deborde} px à ${largeur} px`);
-  return { problemes };
+}
+
+async function deborde(page: Page, largeur: number, theme: string, problemes: string[]) {
+  const px = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (px > 1) problemes.push(`débordement horizontal de ${px} px à ${largeur} px (${theme === 'dark' ? 'sombre' : 'clair'})`);
 }

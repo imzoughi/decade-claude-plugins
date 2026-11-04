@@ -62,7 +62,7 @@ La stack est choisie à l’étape 1 (`/build-front`, question obligatoire, sans
 Skills tiers intégrés au plugin, à version figée et relus (voir `VENDOR.md`) : `vercel-react-best-practices` (performance React / Next.js) et `vercel-composition-patterns` (API des composants). Storybook MCP est en préversion : s’il ne répond pas, le travail continue sans lui.
 
 ## Performance dans la QA
-Lighthouse CI (`@lhci/cli`, installé dans le projet) sur le site construit (en Next.js export statique : `out/` servi en local), 3 passages, médiane : score ≥ 85, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 300 ms, JS ≤ 300 Ko et images ≤ 200 Ko par page. Seuils dans `decade.config.json` → `performance` (avertissement au premier projet, bloquant ensuite). Mesuré dans la boucle des pages et par `/qa all`, jamais dans la boucle des composants. Résultats dans `qa/perf.json` et dans la page « Performance » du portail. Diagnostic d’un résultat rouge : Chrome DevTools MCP (optionnel).
+Lighthouse CI (`@lhci/cli`, installé dans le projet) sur le site construit (en Next.js export statique : `out/` servi en local), 3 passages, médiane, **en profil mobile** (le mobile fait foi ; `/qa all` mesure aussi l’ordinateur) : score ≥ 85, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 300 ms, JS ≤ 300 Ko et images ≤ 200 Ko par page. Seuils dans `decade.config.json` → `performance` (avertissement au premier projet, bloquant ensuite). Mesuré dans la boucle des pages et par `/qa all`, jamais dans la boucle des composants. Résultats dans `qa/perf.json` et dans la page « Performance » du portail. Diagnostic d’un résultat rouge : Chrome DevTools MCP (optionnel).
 
 ## Faire vivre le design system
 1. Le designer livre une mise à jour : `/sync-figma` compare le Figma à la photo prise à l’audit (nouveau, modifié, supprimé).

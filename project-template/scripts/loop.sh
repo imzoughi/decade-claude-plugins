@@ -29,7 +29,7 @@ fi
 mapfile -t TODO < <(awk -v s="## $SECTION" '$0==s{f=1;next} /^## /{f=0} f && /^- \[ \] /{sub(/^- \[ \] /,""); print $1}' "$BACKLOG")
 echo "${#TODO[@]} élément(s) à traiter ($SECTION)"
 # Une commande par appel (pas de &&, |, cd) : en boucle, personne ne peut accepter une commande hors de cette liste.
-TOOLS="Read,Write,Edit,Glob,Grep,Agent,Task,Bash(npm run *),Bash(npx playwright *),Bash(npx lhci *),Bash(npx --no-install *),Bash(npx storybook *),Bash(git status),Bash(git diff *),mcp__figma,mcp__plugin_figma_figma,mcp__storybook,mcp__next-devtools"
+TOOLS="Read,Write,Edit,Glob,Grep,Agent,Task,Bash(npm run *),Bash(npx playwright *),Bash(npx lhci *),Bash(npx eslint *),Bash(npx tsc *),Bash(npx --no-install *),Bash(npx storybook *),Bash(git status),Bash(git diff *),mcp__figma,mcp__plugin_figma_figma,mcp__storybook,mcp__next-devtools"
 for item in "${TODO[@]}"; do
   echo "▶ $item"
   claude -p "$CMD $item" --model "$MODEL" --permission-mode acceptEdits --allowedTools "$TOOLS" \

@@ -31,7 +31,7 @@ foreach ($line in Get-Content workflow/backlog.md -Encoding UTF8) {
 }
 Write-Host "$($todo.Count) élément(s) à traiter ($section)"
 # Une commande par appel (pas de &&, |, cd) : en boucle, personne ne peut accepter une commande hors de cette liste.
-$tools = "Read,Write,Edit,Glob,Grep,Agent,Task,Bash(npm run *),Bash(npx playwright *),Bash(npx lhci *),Bash(npx --no-install *),Bash(npx storybook *),Bash(git status),Bash(git diff *),mcp__figma,mcp__plugin_figma_figma,mcp__storybook,mcp__next-devtools"
+$tools = "Read,Write,Edit,Glob,Grep,Agent,Task,Bash(npm run *),Bash(npx playwright *),Bash(npx lhci *),Bash(npx eslint *),Bash(npx tsc *),Bash(npx --no-install *),Bash(npx storybook *),Bash(git status),Bash(git diff *),mcp__figma,mcp__plugin_figma_figma,mcp__storybook,mcp__next-devtools"
 foreach ($item in $todo) {
   Write-Host "▶ $item"
   $out = claude -p "$cmd $item" --model $model --permission-mode acceptEdits --allowedTools $tools --max-turns $turns --output-format text

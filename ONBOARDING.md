@@ -452,7 +452,7 @@ scripts/loop.sh pages                                             # macOS, Linux
 powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 pages   # Windows
 ```
 
-À chaque page, le contrôleur mesure aussi la performance (Lighthouse, 3 passages) :
+À chaque page, le contrôleur mesure aussi la performance (Lighthouse, 3 passages) **en profil mobile** : réseau 4G lent et processeur ralenti, comme un téléphone courant. C’est le mobile qui fait foi : Google classe les sites sur leur version mobile. `/qa all` mesure en plus l’ordinateur, à titre d’information.
 
 | Mesure | Seuil de départ |
 | --- | --- |

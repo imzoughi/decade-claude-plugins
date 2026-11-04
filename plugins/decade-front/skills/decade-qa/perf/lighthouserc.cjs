@@ -1,4 +1,5 @@
-// Lighthouse CI — seuils lus dans decade.config.json (performance.*). Copié à la racine du projet par /build-front.
+// Lighthouse CI — profil MOBILE (référence : Google classe les sites sur leur version mobile). Seuils lus dans decade.config.json (performance.*).
+// Copié à la racine du projet par /build-front, avec sa variante ordinateur lighthouserc.desktop.cjs (npm run perf:desktop).
 // Outil : @lhci/cli, installé dans les devDependencies du projet (npm run perf = lhci autorun). Rapports gardés en local.
 const fs = require("fs");
 const cfg = require("./decade.config.json");
@@ -21,7 +22,7 @@ else collect = { startServerCommand: "npm run preview", url: paths.map((u) => "h
 
 module.exports = {
   ci: {
-    collect: { numberOfRuns: 3, settings: { preset: "desktop" }, ...collect },
+    collect: { numberOfRuns: 3, settings: {}, ...collect }, // pas de preset : profil mobile de Lighthouse (4G lente, processeur ralenti)
     assert: {
       assertions: {
         "categories:performance": [level, { minScore: (p.scoreMin ?? 85) / 100 }],
@@ -32,6 +33,6 @@ module.exports = {
         "resource-summary:image:size": [level, { maxNumericValue: (p.imagesKo ?? 200) * 1024 }],
       },
     },
-    upload: { target: "filesystem", outputDir: "./qa/lighthouse" }, // jamais « temporary-public-storage »
+    upload: { target: "filesystem", outputDir: "./qa/lighthouse/mobile" }, // jamais « temporary-public-storage »
   },
 };
