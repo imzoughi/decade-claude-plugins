@@ -2,6 +2,25 @@
 // Copié à la racine du projet par /build-front, avec sa variante ordinateur lighthouserc.desktop.cjs (npm run perf:desktop).
 // Outil : @lhci/cli, installé dans les devDependencies du projet (npm run perf = lhci autorun). Rapports gardés en local.
 const fs = require("fs");
+const os = require("os");
+const { execSync } = require("child_process");
+
+// Navigateur. Sous WSL (Ubuntu dans Windows), Lighthouse prendrait le Chrome de Windows, qui crée des dossiers
+// « C:\Users\…\AppData\Local\lighthouse.xxxx » dans le projet. Sous Linux, on utilise donc le Chromium de
+// Playwright (déjà installé par /build-front) quand CHROME_PATH n’est pas défini, sauf si un Chrome Linux existe hors WSL.
+function chromePath() {
+  if (process.env.CHROME_PATH || process.platform !== "linux") return undefined;
+  const wsl = /microsoft/i.test(os.release());
+  if (!wsl) {
+    try { execSync("command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser", { stdio: "ignore", shell: "/bin/sh" }); return undefined; } catch {}
+  }
+  try {
+    const p = require("@playwright/test").chromium.executablePath();
+    if (fs.existsSync(p)) return p;
+  } catch {}
+  if (wsl) console.warn("⚠ WSL : Chromium Linux introuvable. Lance « npx playwright install chromium » puis « sudo npx playwright install-deps chromium », sinon Lighthouse utilisera le Chrome de Windows.");
+  return undefined;
+}
 const cfg = require("./decade.config.json");
 const p = cfg.performance || {};
 const level = p.bloquant ? "error" : "warn";
@@ -22,7 +41,7 @@ else collect = { startServerCommand: "npm run preview", url: paths.map((u) => "h
 
 module.exports = {
   ci: {
-    collect: { numberOfRuns: 3, settings: {}, ...collect }, // pas de preset : profil mobile de Lighthouse (4G lente, processeur ralenti)
+    collect: { numberOfRuns: 3, settings: {}, ...(chromePath() ? { chromePath: chromePath() } : {}), ...collect }, // pas de preset : profil mobile de Lighthouse (4G lente, processeur ralenti)
     assert: {
       assertions: {
         "categories:performance": [level, { minScore: (p.scoreMin ?? 85) / 100 }],

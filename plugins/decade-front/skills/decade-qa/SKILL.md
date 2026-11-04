@@ -29,6 +29,8 @@ Largeurs : `decade.config.json` → `breakpoints`.
 - On mesure ce que le front maîtrise (affichage, stabilité, poids) : les données sont fictives, pas de test serveur ni d’API.
 - `performance.bloquant` vaut false au premier projet (avertissement), puis true ; on resserre les seuils projet après projet.
 - Résultat : `qa/perf.json` (une ligne par page et par appareil : `page`, `appareil` (`mobile` ou `ordinateur`), score, LCP, CLS, TBT, poids JS, poids images, `ok`), repris par la page « Performance » du portail. Une ligne sans `appareil` (ancienne mesure) est une mesure ordinateur.
+- Navigateur : `lighthouserc.cjs` choisit seul le Chromium de Playwright sous WSL (et sous Linux sans Chrome), sauf si `CHROME_PATH` est défini. Sans cela, sous WSL, Lighthouse lancerait le Chrome de Windows, qui crée des dossiers `C:\Users\…\lighthouse.xxxx` dans le projet.
+- Projet démarré avant la 1.8.6 : si `lighthouserc.cjs` n’a pas la fonction `chromePath()` du skill, ajoute-la (avec `chromePath` dans `collect`) en gardant les adaptations du projet.
 - Projet démarré avant la 1.8.5 : si `lighthouserc.desktop.cjs` manque, copie-le depuis le skill et ajoute le script `perf:desktop` ; si `lighthouserc.cjs` force `preset: "desktop"`, retire ce réglage (et range ses rapports dans `qa/lighthouse/mobile`) en gardant les adaptations du projet (routes, port).
 - Un résultat ROUGE se diagnostique avec Chrome DevTools MCP (trace de performance) par l’intégrateur, jamais par le contrôleur.
 

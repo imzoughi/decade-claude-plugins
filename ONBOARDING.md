@@ -173,8 +173,19 @@ Quand tu reçois une nouvelle version :
    /plugin marketplace update decade
    ```
 3. `/exit`, relance `claude`, et vérifie la version dans `/plugin`.
+4. **Projet déjà démarré** : copie les nouveaux `scripts/loop.ps1` et `scripts/loop.sh` depuis `project-template/scripts/` du dépôt du plugin vers `scripts/` de ton projet. Le reste se met à jour tout seul : le test des stories au prochain composant, la configuration Lighthouse au prochain `/qa`.
 
 > Claude Code garde une copie du plugin en cache, rangée par **numéro de version**. Si le numéro n’a pas changé, il ne relit rien : la version est montée à chaque livraison du plugin. En cas de doute (ou d’erreur « Duplicate hooks file detected »), voir le Dépannage.
+
+#### Quoi de neuf (1.8.2 à 1.8.6)
+
+| Version | Ce qui change pour toi |
+| --- | --- |
+| 1.8.2 | Un VERT exige que les contrôles aient **réellement tourné** (plus jamais sur simple relecture). Nouveau verdict **BLOQUÉ** : la boucle s’arrête au lieu de consommer des tours. Chaque story Storybook devient un test (`npm run test:stories`). La boucle refuse de démarrer sans Storybook. |
+| 1.8.3 | Délai des tests de stories adapté au premier passage (compilation de Storybook). |
+| 1.8.4 | Tests de stories **environ 4 fois plus rapides** (une ouverture par story). Les agents de la boucle travaillent au premier plan : plus de composant perdu en route. |
+| 1.8.5 | Performance mesurée **sur mobile** (référence), et sur ordinateur dans `/qa all`. |
+| 1.8.6 | Sous WSL (Ubuntu dans Windows), Lighthouse utilise le Chromium de Playwright au lieu du Chrome de Windows : plus de dossiers `C:\Users\…\lighthouse.xxxx` dans le projet. |
 
 #### Le nom des commandes
 
@@ -429,9 +440,28 @@ scripts/loop.sh composants                                        # macOS, Linux
 powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 composants   # Windows
 ```
 
+**Avant de lancer la boucle sous Windows :** ouvre trois terminaux PowerShell dans le dossier du projet : un pour `npm run storybook`, un pour `npm run dev` (Next.js), un pour la boucle. Lance la boucle depuis le terminal plutôt que depuis Claude Code si tu veux suivre la progression et pouvoir l’arrêter (Ctrl+C).
+
 **Ce que fait la boucle :** elle prend chaque composant non coché du backlog, un par un. Pour chacun, l’**intégrateur** code, puis le **contrôleur QA** vérifie : typecheck, lint, chaque story jouée comme un test (`npm run test:stories` : rendu, clavier, accessibilité, débordement, clair et sombre), règles d’or. Seul un verdict VERT coche la case, et un VERT exige que chaque contrôle ait réellement tourné. Après 3 tours ratés, l’écart est noté dans `workflow/blocages.md` et la boucle passe au suivant.
 
 Si un contrôle ne peut pas tourner (Storybook arrêté, commande refusée), le verdict est **BLOQUÉ** : la boucle s’arrête tout de suite au lieu de consommer des tours, et `workflow/STOP-BOUCLE.md` dit quoi faire. Règle le problème, puis relance : la boucle reprend là où elle s’était arrêtée.
+
+| Verdict | Ce que ça veut dire | Ce qui se passe |
+| --- | --- | --- |
+| **VERT** | tous les contrôles obligatoires ont tourné et passent | la case est cochée, composant suivant |
+| **ROUGE** | un contrôle a tourné et échoue : défaut dans le code | tour suivant (3 au maximum, le dernier avec un modèle plus fort) |
+| **BLOQUÉ** | un contrôle n’a pas pu tourner : problème d’environnement | la boucle s’arrête ; `workflow/STOP-BOUCLE.md` dit quoi faire |
+
+Chaque rapport de QA est écrit dans `qa/qa-<Composant>-tour<N>.md`, avec la liste des commandes lancées et leur résultat (section « Preuves »).
+
+**Tester à la main les stories d’un composant** (par exemple après une retouche), Storybook lancé :
+
+```bash
+npm run test:stories -- -g "Drawer"                    # macOS, Linux, Git Bash
+npx playwright test tests/stories.spec.ts -g "Drawer"  # Windows PowerShell (PowerShell supprime le « -- » de npm)
+```
+
+Compte 2 à 5 secondes par story ; le tout premier passage est plus long, le temps que Storybook compile.
 
 **Ton rôle :** relis les diffs et les captures par lots, puis commit.
 
@@ -477,7 +507,7 @@ Les seuils se règlent dans `decade.config.json` → `performance`. Au premier p
 | **Validation** | le pilote fait la recette sur le portail et la note dans `BRIEF.md` |
 | **Durée type** | 1 jour |
 
-1. `/qa all` : contrôle complet (build, tests, captures, accessibilité, performance de tout le site).
+1. `/qa all` : contrôle complet (build, tests, captures, accessibilité, performance de tout le site, en mobile puis en ordinateur).
 2. **Recette** : le pilote suit `qa/recette.md` (une case par page, avec le lien du portail et les points à regarder), puis note sa recette dans `BRIEF.md` (« Recette du pilote »).
 3. `/publish` : il vérifie que la QA est verte et que la recette est notée, puis prépare le portail, la doc et le package de livraison.
 4. Lance toi-même les commandes Git que `/publish` affiche : commit, push, tag.
@@ -554,6 +584,7 @@ Le designer modifie ou ajoute des composants ? On ne refait pas tout.
 | Étape 4 | prompts dans Claude Design | pilote (design system) |
 | Étape 5 | `/import-ds` + `scripts/loop.sh composants` | pilote (relecture) |
 | Étape 6 | `scripts/loop.sh pages` | pilote |
+| Tester les stories d’un composant | `npm run test:stories -- -g "<Composant>"` (PowerShell : `npx playwright test tests/stories.spec.ts -g "<Composant>"`) | — |
 | Étape 7 | `/qa all` puis `/publish` | pilote (recette) |
 | Nouvelle livraison du designer | `/sync-figma` | pilote (changements acceptés) |
 | Régénérer la doc, à tout moment | `/docs` (ou `/docs verifier` pour contrôler sans modifier) | — |
@@ -568,6 +599,9 @@ Le designer modifie ou ajoute des composants ? On ne refait pas tout.
 | `BRIEF.md` | décisions du projet, validations du pilote |
 | `workflow/backlog.md` | ce qui reste à faire ; une case n’est cochée que si la QA est verte |
 | `workflow/blocages.md` | ce que les boucles n’ont pas réussi à terminer |
+| `workflow/STOP-BOUCLE.md` | présent seulement quand une boucle s’est arrêtée sur BLOQUÉ : ce qui bloque et quoi faire (supprimé au prochain lancement) |
+| `tests/stories.spec.ts` | le test de toutes les stories, fourni par le plugin (ne pas modifier) |
+| `lighthouserc.cjs`, `lighthouserc.desktop.cjs` | la mesure de performance : mobile (référence) et ordinateur |
 | `audit/`, `qa/` | rapports d’audit et de QA |
 | `design/pack.zip`, `design/ds-export/` | l’aller et le retour avec Claude Design |
 | `livraison/` | le package et `LIVRAISON.md` |
@@ -635,13 +669,18 @@ Chaque fin de sous-agent est tracée dans `workflow/logs/agents.jsonl`.
 | `/build-front` : « Projet déjà démarré » | la config et le BRIEF existent | utiliser `/next-step` |
 | `/next-step` : « Nouveau projet » | pas de config ni de BRIEF | lancer `/build-front <lien Figma>` |
 | `/import-ds` : « Stack non choisie » | champ `stack` vide | choisir la stack (html, react, nextjs), remplir la config, relancer |
-| Storybook MCP ne répond pas (react, nextjs) | Storybook non lancé, ou version < 10.3 | `npm run storybook` dans un second terminal ; sinon, la boucle continue sans lui et le note |
+| Storybook MCP ne répond pas (react, nextjs) | Storybook non lancé, ou version < 10.3 | `npm run storybook` dans un second terminal ; sans Storybook lancé, la boucle refuse de démarrer |
 | « ⛔ Storybook ne répond pas » au lancement de la boucle | Storybook arrêté | `npm run storybook` dans un autre terminal, attendre « Storybook started », relancer la boucle |
 | « ⛔ Boucle arrêtée … BLOQUÉ » | un contrôle n’a pas pu tourner (commande refusée, script manquant) | lire `workflow/STOP-BOUCLE.md`, faire l’action indiquée, relancer la boucle |
 | Next DevTools MCP muet (nextjs) | serveur de développement arrêté, ou Next.js < 16 | `npm run dev` dans un second terminal |
 | La boucle s’arrête sur un composant | 3 tours ratés | lire `workflow/blocages.md`, corriger dans Claude Design si c’est visuel, relancer la boucle |
 | Performance rouge sur une page | image trop lourde, JavaScript trop gros, mise en page instable | demander à Claude « diagnostique la performance de <page> » (Chrome DevTools MCP si activé) |
 | Windows : le script ne se lance pas | politique d’exécution PowerShell | `powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 composants` |
+| `npm ci` : « EPERM … unlink … esbuild.exe » (Windows) | Storybook ou `npm run dev` tourne encore et verrouille le fichier | arrêter les terminaux du projet (Ctrl+C), sinon `Get-Process esbuild -ErrorAction SilentlyContinue \| Stop-Process`, puis relancer `npm ci` (ne pas arrêter tous les processus `node` : Claude Code en fait partie) |
+| WSL : des dossiers `C:\Users\…\AppData\Local\lighthouse.xxxx` apparaissent dans le projet | Lighthouse a lancé le Chrome de Windows depuis Ubuntu (plugin < 1.8.6) | mettre le plugin à jour (1.8.6) puis lancer `/decade-front:qa` ; nettoyer avec `rm -rf -- ./C:\\Users*` ; si le message « Chromium Linux introuvable » s’affiche : `npx playwright install chromium` puis `sudo npx playwright install-deps chromium` |
+| WSL : fichiers `…:Zone.Identifier` dans le projet | fichiers copiés depuis Windows | `find . -path ./node_modules -prune -o -name '*:Zone.Identifier' -print -delete` ; travailler dans un seul environnement (tout dans WSL, ou tout sous Windows) |
+| `npm run test:stories -- -g "X"` teste toutes les stories (Windows) | PowerShell supprime le `--` | `npx playwright test tests/stories.spec.ts -g "X"` |
+| Une story échoue au premier passage par délai dépassé | Storybook compile la story à la demande | relancer ; laisser Storybook ouvert entre deux boucles évite la compilation |
 | La doc affiche du Markdown brut (`**`, `|---|`, `#`) ou n’a pas le style habituel | doc écrite sans le kit Decade | `/decade-front:docs` : remet la doc sur le kit, la reconstruit et la contrôle |
 | `ERR_UNSUPPORTED_ESM_URL_SCHEME` (Windows) | import d’un chemin `C:\` | déjà traité dans les modèles Decade (`pathToFileURL`) ; à signaler si ça revient |
 | « Unknown command: /build-front » | le nom court n’est pas reconnu dans ton environnement | taper le nom complet : `/decade-front:build-front`, `/decade-front:next-step`… (tape `/decade` pour l’autocomplétion) |
@@ -667,7 +706,7 @@ Chaque fin de sous-agent est tracée dans `workflow/logs/agents.jsonl`.
 - [ ] `workflow/blocages.md` est vide, ou ses points sont acceptés par le pilote
 - [ ] La recette du pilote est notée dans `BRIEF.md`
 - [ ] Le portail affiche la bonne version du design system
-- [ ] La page Performance est verte (ou ses avertissements sont acceptés au premier projet)
+- [ ] La page Performance est verte **sur mobile** (ou ses avertissements sont acceptés au premier projet)
 - [ ] `livraison/LIVRAISON.md` est relu
 - [ ] Commit, tag et push faits par le pilote
 - [ ] Le lien public est vérifié (portail, un exemple par parcours, documentation)
