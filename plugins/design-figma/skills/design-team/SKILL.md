@@ -7,7 +7,7 @@ description: >
   motion et prototype, QA) qui livre un fichier Figma professionnel, accessible (WCAG 2.2 AA / RGAA),
   décliné aux 7 breakpoints standard, exportable en retina, prototypé et prêt à coder.
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # Équipe design : orchestrateur (Lead design)
@@ -52,8 +52,16 @@ Utiliser le nom tel qu'il apparaît dans la liste des skills disponibles.
 
 ## Prérequis
 
-1. Vérifier que le connecteur Figma répond : appeler `whoami` du serveur Figma. S'il est absent,
-   s'arrêter et demander de connecter Figma (voir le README du plugin).
+1. Vérifier que le connecteur Figma répond : appeler `whoami` du serveur Figma.
+   - **Absent** : s'arrêter et donner la marche à suivre (README du plugin, « Accès à Figma ») :
+     Claude Code, `claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp` puis
+     `/mcp` → figma → Authenticate ; Cowork, *Paramètres → Connecteurs → Figma*.
+   - **Offre Starter, ou siège autre que Full** : prévenir avant de commencer. L'écriture dans les
+     fichiers partagés demande un siège Full, et Starter limite le serveur à 20 appels par mois, trop
+     peu pour un projet. Ne continuer qu'avec l'accord de l'utilisateur (par exemple pour une revue
+     courte en lecture seule).
+   - **`use_figma` absent de la liste des outils** : le serveur branché est le serveur local de l'app
+     desktop ; demander de brancher le serveur distant.
 2. Créer le dossier `design-team/<slug>/` dans le dossier connecté de l'utilisateur, sinon dans
    l'espace de travail de la session.
 3. Y copier `templates/design-state.md` comme source de vérité partagée.

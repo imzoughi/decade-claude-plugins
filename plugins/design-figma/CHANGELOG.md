@@ -3,6 +3,16 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en
 [SemVer](https://semver.org/lang/fr/).
 
+## [0.6.1] - 2026-11-06
+
+### Modifié
+
+- Accès à Figma documenté pour Claude Code (`claude mcp add … figma https://mcp.figma.com/mcp`, puis
+  `/mcp` → Authenticate) et pour Cowork (connecteur), avec le compte requis : siège Full, offre
+  Professional ou plus, accès en édition, serveur distant. README, guide d'utilisation et FAQ.
+- `design-team` : au lancement, `whoami` vérifie aussi l'offre et le siège, et signale le serveur local
+  sans `use_figma`.
+
 ## [0.6.0] - 2026-11-06
 
 ### Ajouté

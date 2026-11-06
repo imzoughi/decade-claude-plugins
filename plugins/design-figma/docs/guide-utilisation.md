@@ -7,14 +7,21 @@ pour figma-to-code.
 
 ## 1. Avant de commencer (5 minutes, une seule fois)
 
-- [ ] Le plugin **design-figma** est installé.
-- [ ] Le **connecteur Figma** est connecté avec un compte qui peut éditer le fichier visé.
+- [ ] Le plugin **design-figma** est installé (Claude Code : `/plugin marketplace add
+  imzoughi/decade-claude-plugins`, puis `/plugin install design-figma@decade`).
+- [ ] **Figma est branché** (une fois par poste) :
+  - Claude Code : dans un terminal, `claude mcp add --scope user --transport http figma
+    https://mcp.figma.com/mcp`, puis dans `claude` : `/mcp` → **figma** → **Authenticate** ;
+  - app Claude (Cowork) : *Paramètres → Connecteurs → Figma*.
+- [ ] Le compte Figma a un **siège Full** sur une offre **Professional** ou plus, et un accès en
+  **édition** au fichier visé. Avec Starter, ou un siège View, Collab ou Dev, le plugin ne peut pas
+  écrire dans le fichier, ou s'arrête vite (20 appels par mois). Détail : README, « Accès à Figma ».
 - [ ] *(Recommandé)* Les plugins **Figma**, **Design** (Anthropic) et **figma-to-code** sont installés.
 - [ ] *(Conseillé)* Un **dossier de votre ordinateur** est connecté, pour y retrouver les fichiers de
   travail.
 
-Pour vérifier la connexion Figma, demandez « Qui suis-je sur Figma ? ». Claude doit répondre avec votre
-compte.
+Pour vérifier la connexion Figma, demandez « Utilise l'outil whoami de Figma » (ou « Qui suis-je sur
+Figma ? »). Claude doit répondre avec votre e-mail, votre offre et un siège **Full**.
 
 ---
 

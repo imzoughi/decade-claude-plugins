@@ -8,7 +8,7 @@ Deux plugins dans la marketplace `decade` :
 | Plugin | Rôle | Version | Documentation |
 | --- | --- | --- | --- |
 | **decade-front** | Figma de l’agence → audit → Claude Design → maquettes HTML / SCSS / JS ou Next.js | 1.8.9 | ce README, [ONBOARDING.md](ONBOARDING.md) |
-| **design-figma** | Équipe d’agents de design e-commerce qui produit le fichier Figma : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype et motion, revue WCAG 2.2 AA, kit design system prêt pour le code | 0.6.0 | [plugins/design-figma/README.md](plugins/design-figma/README.md) |
+| **design-figma** | Équipe d’agents de design e-commerce qui produit le fichier Figma : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype et motion, revue WCAG 2.2 AA, kit design system prêt pour le code | 0.6.1 | [plugins/design-figma/README.md](plugins/design-figma/README.md) |
 
 `design-figma` produit le design en amont ; `decade-front` (ou figma-to-code) l’implémente.
 
@@ -180,7 +180,18 @@ Une fois par poste, depuis le dépôt [imzoughi/decade-claude-plugins](https://g
 /plugin install decade-front@decade
 /plugin install design-figma@decade
 ```
-(`design-figma` est facultatif : à installer sur les postes qui produisent les maquettes. Prérequis et pas à pas : [plugins/design-figma/README.md](plugins/design-figma/README.md).)
+(`design-figma` est facultatif : à installer sur les postes qui produisent les maquettes.)
+
+**Figma pour design-figma.** Les deux plugins utilisent le même serveur MCP Figma, branché une fois par poste (commande ci-dessus). Mais design-figma **écrit** dans les fichiers, ce qui demande plus que decade-front :
+
+| | decade-front (lit le Figma) | design-figma (écrit dans le Figma) |
+| --- | --- | --- |
+| Siège Figma | Dev ou Full | **Full** (un siège Dev n’écrit que dans ses brouillons) |
+| Offre Figma | Professional ou plus | Professional ou plus |
+| Accès au fichier | lecture | **édition** |
+| Serveur | distant ou local (app desktop) | **distant uniquement** (`https://mcp.figma.com/mcp`) : le serveur local n’a pas l’outil d’écriture |
+
+Test : « Utilise l’outil whoami de Figma » doit afficher un siège **Full**. Pas à pas : [ONBOARDING.md](ONBOARDING.md), section 1.7, et [plugins/design-figma/README.md](plugins/design-figma/README.md).
 Puis `/exit`, relancer `claude`, vérifier `/plugin` (version, aucune erreur). Mise à jour : `/plugin marketplace update decade`.
 Sans accès à GitHub : extraire le zip dans `C:\Users\<toi>\decade-claude-plugins` et utiliser `/plugin marketplace add C:/Users/<toi>/decade-claude-plugins` (ONBOARDING, section 1.3, option B).
 

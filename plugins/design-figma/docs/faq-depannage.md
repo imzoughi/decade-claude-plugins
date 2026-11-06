@@ -3,12 +3,30 @@
 ## Connexion et droits
 
 **Claude dit que Figma n'est pas connecté.**
-Connectez le connecteur Figma dans les paramètres de Claude (*Connecteurs → Figma*), puis demandez « Qui
-suis-je sur Figma ? » pour vérifier.
+
+- Claude Code : `claude mcp list` doit montrer `figma`. Sinon, dans un terminal :
+  `claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp`, relancer `claude`,
+  puis `/mcp` → **figma** → **Authenticate**.
+- App Claude (Cowork) : *Paramètres → Connecteurs → Figma*.
+
+Vérifier ensuite avec « Utilise l'outil whoami de Figma ».
+
+**La connexion a expiré.**
+`/mcp` → **figma** → **Authenticate** à nouveau (Claude Code), ou reconnecter le connecteur (Cowork).
+
+**Figma répond, puis s'arrête en plein projet.**
+Limite d'appels atteinte. Offre Starter, ou siège View ou Collab : 20 appels par mois. Siège Full sur
+Professional : 200 par jour et 10 par minute. Passer sur un siège Full en offre Professional, ou
+reprendre le lendemain (« Reprends le projet design <nom> »).
+
+**L'outil `use_figma` est introuvable.**
+Le serveur branché est le serveur local de l'app Figma desktop (`127.0.0.1:3845`), qui ne sait pas
+écrire. Brancher le serveur distant `https://mcp.figma.com/mcp`.
 
 **Erreur de droits à l'écriture dans un fichier existant.**
-Le compte Figma connecté doit avoir un siège d'édition et un accès en édition au fichier. Dupliquez le
-fichier dans votre espace, ou demandez l'accès.
+Le compte Figma connecté doit avoir un **siège Full** et un accès en édition au fichier. Un siège Dev
+n'écrit que dans ses brouillons. Dupliquez le fichier dans votre espace, ou demandez l'accès avec
+l'e-mail affiché par `whoami`.
 
 **Les annotations Dev Mode ne sont pas créées.**
 Elles dépendent de l'offre Figma. Dans ce cas, l'UI Designer crée à côté de chaque écran un frame

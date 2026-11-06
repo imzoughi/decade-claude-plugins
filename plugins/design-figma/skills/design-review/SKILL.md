@@ -7,7 +7,7 @@ description: >
   dehors du process complet : critique notée sur 40, audit WCAG 2.2 AA / RGAA, contrat de handoff et
   constats classés de P0 à P3.
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # Revue d'un design Figma existant

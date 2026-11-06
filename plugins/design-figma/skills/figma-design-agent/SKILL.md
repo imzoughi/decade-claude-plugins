@@ -8,7 +8,7 @@ description: >
   produit dans Figma des tokens, des composants, des écrans aux 7 breakpoints standard, des exports
   retina et un prototype animé, accessibles (WCAG 2.2 AA / RGAA) et prêts pour figma-to-code.
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # Figma Design Agent

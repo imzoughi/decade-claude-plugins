@@ -7,7 +7,7 @@ Vous décrivez un besoin, par exemple « une landing page pour notre offre B2B �
 recherche UX, le design system, les écrans et un contrôle qualité indépendant. Elle livre un fichier
 Figma structuré pour que le plugin **figma-to-code** l'implémente sans approximation.
 
-Version 0.6.0, par Decade, agence spécialiste du e-commerce.
+Version 0.6.1, par Decade, agence spécialiste du e-commerce.
 
 ---
 
@@ -75,9 +75,9 @@ connecteur Figma de votre compte.
    Puis relancer Claude Code et vérifier la version dans `/plugin`. Mise à jour :
    `/plugin marketplace update decade`. Dans l'app Claude (Cowork), ajouter ce dépôt comme marketplace
    dans les paramètres des plugins, ou ouvrir le fichier `design-figma.plugin` livré en zip.
-2. **Connecter Figma** (obligatoire) : dans Claude, *Paramètres → Connecteurs → Figma*, puis se
-   connecter avec un compte Figma qui a un siège d'édition sur les fichiers visés. L'écriture dans
-   Figma passe par le serveur MCP officiel de Figma.
+2. **Brancher Figma** (obligatoire, une fois par poste). Le plugin n'embarque pas d'accès à Figma : il
+   passe par le **serveur MCP distant officiel de Figma**, avec votre compte Figma. Voir
+   [Accès à Figma](#accès-à-figma) ci-dessous.
 3. **Recommandé** :
    - plugin **Figma** (guides `figma-use`, `figma-generate-library`, `figma-generate-design`). Sans lui,
      les agents lisent ces guides directement depuis le connecteur ;
@@ -87,6 +87,37 @@ connecteur Figma de votre compte.
    automatiquement s'ils sont installés.
 5. **Conseillé** : connecter un dossier de votre ordinateur. Les fichiers de travail (brief, recherche,
    revue, handoff) y sont enregistrés dans `design-team/<projet>/`.
+
+### Accès à Figma
+
+**Dans Claude Code** (même serveur que le plugin decade-front : s'il est déjà branché, rien à refaire) :
+
+1. Dans un terminal, pas dans `claude` :
+
+   ```bash
+   claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp
+   ```
+
+2. Lancer `claude`, taper `/mcp`, choisir **figma**, puis **Authenticate**. Dans le navigateur, cliquer
+   **Allow access** avec le compte Figma qui a le siège **Full**.
+3. Tester : « Utilise l'outil whoami de Figma ». Votre e-mail, votre offre et votre siège s'affichent.
+
+**Dans l'app Claude (Cowork)** : *Paramètres → Connecteurs → Figma*, se connecter, puis demander « Qui
+suis-je sur Figma ? ».
+
+**Compte Figma requis** : design-figma **écrit** dans les fichiers (variables, composants, écrans).
+
+| Besoin | Pourquoi |
+|---|---|
+| Siège **Full** | seul ce siège écrit dans les fichiers partagés. Un siège Dev n'écrit que dans ses brouillons ; View et Collab sont en lecture seule |
+| Offre **Professional** ou plus | Starter ne propose pas de siège Full, et limite le serveur à 20 appels par mois ; un projet complet en demande plusieurs centaines. Professional : 200 appels de lecture par jour, 10 par minute. Professional est aussi nécessaire pour publier la bibliothèque du design system |
+| Accès en **édition** au fichier | se faire inviter avec l'e-mail affiché par `whoami`, ou dupliquer le fichier dans son espace |
+| Serveur **distant** (`https://mcp.figma.com/mcp`) | l'outil d'écriture `use_figma` n'existe que sur le serveur distant : le serveur local de l'app Figma desktop (`127.0.0.1:3845`) ne suffit pas |
+
+Limites et droits relevés le 6 novembre 2026 sur la documentation Figma
+([limites d'appels](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/),
+[FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)) ; Figma peut les
+modifier. L'écriture dans le canevas est gratuite pendant la bêta et deviendra payante à l'usage.
 
 ---
 
