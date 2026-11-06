@@ -3,7 +3,7 @@
 Guide pas à pas du workflow Decade, de l’installation du poste jusqu’à la livraison du package de maquettes. Il s’adresse au **pilote** : la personne qui conduit le projet, à la fois chef de projet et développeur backend.
 
 > **En une minute**
-> - **Avant tout, les prérequis** (section 1.1) : un abonnement Claude, Node.js, Git avec accès au dépôt du plugin, Google Chrome, et **un compte Figma avec un siège Dev ou Full** relié à Claude Code par le **serveur MCP Figma** (section 1.4). Sans Figma branché, rien ne démarre.
+> - **Avant tout, les prérequis** (section 1.1) : un abonnement Claude, Node.js, Git avec accès au dépôt du plugin, Google Chrome (Windows, macOS), et **un compte Figma avec un siège Dev ou Full** relié à Claude Code par le **serveur MCP Figma** (section 1.4). Sans Figma branché, rien ne démarre.
 > - Installation du plugin : section 1.3 (depuis le dépôt GitHub imzoughi/decade-claude-plugins).
 > - Au démarrage : `/decade-front:build-front <lien Figma>` (les commandes portent le préfixe `decade-front:`).
 > - Ensuite, à chaque session : `/decade-front:next-step`. Cette commande dit toujours où on en est, quoi faire, et qui doit valider.
@@ -53,7 +53,7 @@ Ensuite, une seule commande à retenir : `/decade-front:next-step`.
 | 🤖 **Claude Code** | Audit, pack, import, composants, pages, QA, doc, package | Ne pousse pas, ne décide pas du design |
 | 🤖 **Claude Design** | Design system visuel, affinage UI/UX, export | — |
 
-🤖 Côté Claude Code, le travail est réparti entre un **chef d’orchestre** (la session principale, qui répond à `/next-step`) et 5 sous-agents spécialisés : l’**auditeur**, le **préparateur**, l’**intégrateur**, le **contrôleur QA** et le **documentaliste**. Tu n’as pas à les appeler : les commandes s’en chargent.
+🤖 Côté Claude Code, le travail est réparti entre un **chef d’orchestre** (la session principale, qui répond à `/next-step`) et 6 sous-agents spécialisés : l’**auditeur**, le **préparateur**, l’**intégrateur**, le **contrôleur QA**, le **documentaliste** et le **passeur backend** (passation pour l’équipe backend). Tu n’as pas à les appeler : les commandes s’en chargent.
 
 ### Comment tu es guidé, à chaque étape
 
@@ -85,7 +85,7 @@ L’état du projet est lu dans les fichiers du dépôt, pas dans la mémoire de
 
 ### 1.1 Prérequis
 
-À réunir **avant** d’installer quoi que ce soit. Les points 1 à 6 sont obligatoires.
+À réunir **avant** d’installer quoi que ce soit. Les points 1 à 6 sont obligatoires, et le point 7 sous Windows et macOS.
 
 | # | Prérequis | Pourquoi | Comment l’obtenir | Vérifier |
 | --- | --- | --- | --- | --- |
@@ -95,7 +95,7 @@ L’état du projet est lu dans les fichiers du dépôt, pas dans la mémoire de
 | 4 | **Git** et un **accès en lecture au dépôt** `imzoughi/decade-claude-plugins` | installation du plugin (dépôt privé) | demander l’accès au dépôt ; Git doit savoir s’identifier sur GitHub | `git clone https://github.com/imzoughi/decade-claude-plugins.git` fonctionne |
 | 5 | **Compte Figma avec un siège Dev ou Full**, sur un plan Professional ou plus | le serveur MCP Figma lit les maquettes ; avec un siège View, Collab ou un plan Starter, Figma limite le MCP à **20 appels par mois**, trop peu pour un audit | demander un siège Dev à l’administrateur Figma | dans Figma, menu du compte : type de siège |
 | 6 | **Accès au fichier Figma de l’agence** (lecture au minimum) | l’audit et l’import lisent ce fichier | l’agence t’invite sur le fichier, **avec l’e-mail de ton compte Figma** | le lien s’ouvre dans Figma avec ton compte |
-| 7 | **Google Chrome** | Lighthouse CI mesure la performance avec le Chrome du poste | google.com/chrome | Chrome s’ouvre |
+| 7 | **Google Chrome** (Windows, macOS) | Lighthouse CI mesure la performance avec le Chrome du poste. Sous WSL, ou sous Linux sans Chrome, inutile : le Chromium de Playwright, installé dans le projet, est utilisé | google.com/chrome | Chrome s’ouvre |
 | 8 | **VS Code** (conseillé) | ouvrir le projet et le terminal intégré | code.visualstudio.com | — |
 
 > Les outils propres au projet (Lighthouse CI, Playwright, axe-core, Storybook…) **ne sont pas** des prérequis : `/decade-front:build-front` les installe dans le projet, à version fixée.
@@ -165,6 +165,9 @@ Puis `/exit`, relance `claude` et tape `/plugin` : **decade-front** doit appara�
 
 #### Mettre à jour le plugin
 
+Version actuelle : **1.8.8** (`/plugin` affiche la version installée).
+
+
 Quand tu reçois une nouvelle version :
 
 1. Option A : rien à préparer, la commande ci-dessous lit la dernière version du dépôt. Option B : remplace d’abord le contenu de ton dossier `decade-claude-plugins` par celui du nouveau zip (même emplacement).
@@ -173,11 +176,11 @@ Quand tu reçois une nouvelle version :
    /plugin marketplace update decade
    ```
 3. `/exit`, relance `claude`, et vérifie la version dans `/plugin`.
-4. **Projet déjà démarré** : copie les nouveaux `scripts/loop.ps1` et `scripts/loop.sh` depuis `project-template/scripts/` du dépôt du plugin vers `scripts/` de ton projet. Le reste se met à jour tout seul : le test des stories au prochain composant, la configuration Lighthouse au prochain `/qa`.
+4. **Projet déjà démarré** : copie les nouveaux `scripts/loop.ps1` et `scripts/loop.sh` depuis `project-template/scripts/` du dépôt du plugin vers `scripts/` de ton projet. Le reste se met à jour tout seul : le test des stories au prochain composant ; la configuration Lighthouse et `scripts/perf-page.mjs` au prochain `/decade-front:qa` ou à la prochaine page de la boucle.
 
 > Claude Code garde une copie du plugin en cache, rangée par **numéro de version**. Si le numéro n’a pas changé, il ne relit rien : la version est montée à chaque livraison du plugin. En cas de doute (ou d’erreur « Duplicate hooks file detected »), voir le Dépannage.
 
-#### Quoi de neuf (1.8.2 à 1.8.7)
+#### Quoi de neuf (1.8.2 à 1.8.8)
 
 | Version | Ce qui change pour toi |
 | --- | --- |
@@ -186,7 +189,8 @@ Quand tu reçois une nouvelle version :
 | 1.8.4 | Tests de stories **environ 4 fois plus rapides** (une ouverture par story). Les agents de la boucle travaillent au premier plan : plus de composant perdu en route. |
 | 1.8.5 | Performance mesurée **sur mobile** (référence), et sur ordinateur dans `/qa all`. |
 | 1.8.6 | Sous WSL (Ubuntu dans Windows), Lighthouse utilise le Chromium de Playwright au lieu du Chrome de Windows. |
-| 1.8.7 | Sous WSL, plus aucun dossier `C:\Users\…\lighthouse.xxxx` dans le projet. La mesure de performance utilise le port 4100 : plus de conflit avec `npm run dev` (port 3000). |
+| 1.8.7 | Sous WSL, plus aucun dossier `C:\Users\…\lighthouse.xxxx` dans le projet. La mesure de performance utilise le port 4100 (Next.js) : plus de conflit avec `npm run dev` (port 3000). |
+| 1.8.8 | La boucle des pages ne mesure plus que la page vérifiée (`npm run perf:page -- <page>`), au lieu de tout le site : nettement plus rapide. Les seuils sont vérifiés sur le passage médian des 3 mesures. |
 
 #### Le nom des commandes
 
@@ -234,7 +238,7 @@ Installe les skills **impeccable** et **ui-ux-pro-max** dans Claude Code **et** 
 
 ### 1.6 Vérification rapide
 
-- [ ] Les prérequis 1 à 6 du tableau 1.1 sont réunis (abonnement Claude, Claude Design, Node, accès au dépôt, siège Figma Dev ou Full, accès au fichier de l’agence)
+- [ ] Les prérequis 1 à 6 du tableau 1.1 sont réunis (abonnement Claude, Claude Design, Node, accès au dépôt, siège Figma Dev ou Full, accès au fichier de l’agence), et Google Chrome sous Windows et macOS
 - [ ] `node -v` affiche 20.11 ou plus (22 conseillé). Si une vieille version sort, c’est un autre Node qui passe en premier dans le PATH : corrige-le avant de continuer.
 - [ ] `claude --version` répond
 - [ ] `/plugin` liste **decade-front**, sans erreur, avec la dernière version
@@ -291,7 +295,7 @@ Si cette ligne n’apparaît pas, le plugin n’est pas actif dans ce dossier : 
 1. vérifie l’installation (Node, serveur Figma et ton siège, accès au fichier, plugin, Chrome, skills conseillés) et te dit quoi corriger, avec la section de ce guide à suivre ;
 2. crée `decade.config.json` avec le lien Figma ;
 3. lance le cadrage, décrit à l’étape 1 ci-dessous ;
-4. installe les outils du projet, à version fixée : Lighthouse CI (`@lhci/cli`) pour la performance, Playwright et axe-core pour les captures et l’accessibilité (avec le navigateur de test, téléchargé une fois), et Storybook MCP et Next DevTools MCP pour React et Next.js. Aucun serveur MCP n’est téléchargé au lancement (`npx --no-install`).
+4. installe les outils du projet, à version fixée : Lighthouse CI (`@lhci/cli`) pour la performance, Playwright et axe-core pour les captures et l’accessibilité (avec le navigateur de test, téléchargé une fois), et les serveurs MCP selon la stack et les réglages `outils` : Storybook MCP (react, nextjs), Next DevTools MCP (nextjs). Aucun serveur MCP n’est téléchargé au lancement (`npx --no-install`).
 
 > `/build-front` ne sert qu’une fois. Sur un projet déjà démarré, il ne refait rien et te renvoie vers `/next-step`.
 
@@ -445,7 +449,7 @@ powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 composants   # Windows
 
 **Ce que fait la boucle :** elle prend chaque composant non coché du backlog, un par un. Pour chacun, l’**intégrateur** code, puis le **contrôleur QA** vérifie : typecheck, lint, chaque story jouée comme un test (`npm run test:stories` : rendu, clavier, accessibilité, débordement, clair et sombre), règles d’or. Seul un verdict VERT coche la case, et un VERT exige que chaque contrôle ait réellement tourné. Après 3 tours ratés, l’écart est noté dans `workflow/blocages.md` et la boucle passe au suivant.
 
-Si un contrôle ne peut pas tourner (Storybook arrêté, commande refusée), le verdict est **BLOQUÉ** : la boucle s’arrête tout de suite au lieu de consommer des tours, et `workflow/STOP-BOUCLE.md` dit quoi faire. Règle le problème, puis relance : la boucle reprend là où elle s’était arrêtée.
+Si un contrôle ne peut pas tourner (Storybook arrêté, commande refusée), le verdict est **BLOQUÉ** : la boucle s’arrête tout de suite au lieu de consommer des tours, et `workflow/STOP-BOUCLE.md` dit quoi faire. Règle le problème, puis relance : la boucle reprend avec les éléments encore décochés du backlog (dont ceux restés ROUGE après 3 tours).
 
 | Verdict | Ce que ça veut dire | Ce qui se passe |
 | --- | --- | --- |
@@ -453,7 +457,7 @@ Si un contrôle ne peut pas tourner (Storybook arrêté, commande refusée), le 
 | **ROUGE** | un contrôle a tourné et échoue : défaut dans le code | tour suivant (3 au maximum, le dernier avec un modèle plus fort) |
 | **BLOQUÉ** | un contrôle n’a pas pu tourner : problème d’environnement | la boucle s’arrête ; `workflow/STOP-BOUCLE.md` dit quoi faire |
 
-Chaque rapport de QA est écrit dans `qa/qa-<Composant>-tour<N>.md`, avec la liste des commandes lancées et leur résultat (section « Preuves »).
+Chaque rapport de QA est écrit dans `qa/qa-<Composant>-tour<N>.md` (pages : `qa/qa-page-<page>-tour<N>.md`), avec la liste des commandes lancées et leur résultat (section « Preuves »).
 
 **Tester à la main les stories d’un composant** (par exemple après une retouche), Storybook lancé :
 
@@ -483,7 +487,7 @@ scripts/loop.sh pages                                             # macOS, Linux
 powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 pages   # Windows
 ```
 
-À chaque page, le contrôleur mesure aussi la performance (Lighthouse, 3 passages) **en profil mobile** : réseau 4G lent et processeur ralenti, comme un téléphone courant. C’est le mobile qui fait foi : Google classe les sites sur leur version mobile. `/qa all` mesure en plus l’ordinateur, à titre d’information.
+À chaque page, le contrôleur mesure aussi la performance de **cette page** (Lighthouse, 3 passages, passage médian) **en profil mobile** : réseau 4G lent et processeur ralenti, comme un téléphone courant. C’est le mobile qui fait foi : Google classe les sites sur leur version mobile. `/qa all` mesure en plus l’ordinateur, à titre d’information.
 
 | Mesure | Seuil de départ |
 | --- | --- |
@@ -494,6 +498,17 @@ powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 pages   # Windows
 | JavaScript / images par page | 300 Ko / 200 Ko maximum |
 
 Les seuils se règlent dans `decade.config.json` → `performance`. Au premier projet, ils ne font qu’avertir (`"bloquant": false`).
+
+**Mesurer à la main**, après `npm run build` :
+
+| Pour mesurer | Commande |
+| --- | --- |
+| tout le site, mobile | `npm run perf` |
+| tout le site, ordinateur | `npm run perf:desktop` |
+| une page, mobile | `npm run perf:page -- liste-produits` (PowerShell : `node scripts/perf-page.mjs liste-produits`) |
+| une page, ordinateur | `npm run perf:page -- liste-produits --desktop` (PowerShell : `node scripts/perf-page.mjs liste-produits --desktop`) |
+
+Le serveur de mesure démarre seul (Next.js : port 4100), `npm run dev` peut rester ouvert. Rapports dans `qa/lighthouse/mobile` et `qa/lighthouse/ordinateur`.
 
 ---
 
@@ -665,7 +680,7 @@ Chaque fin de sous-agent est tracée dans `workflow/logs/agents.jsonl`.
 | « This Figma file could not be accessed » | ton compte Figma n’a pas accès au fichier, ou lien qui n’est pas un fichier Design | « Utilise l’outil whoami de Figma » pour voir le compte connecté ; demander à l’agence de l’inviter |
 | Figma répond, puis s’arrête en plein audit | limite d’appels Figma atteinte (siège View, Collab ou Starter) | demander un siège Dev ou Full (section 1.1, point 5) |
 | `/build-front` : siège View ou Collab signalé | pas de siège Dev ou Full | demander un siège Dev avant de lancer l’audit |
-| Lighthouse : « Chrome not found » | Google Chrome absent du poste | installer Google Chrome, relancer `npm run perf` |
+| Lighthouse : « Chrome not found » | Google Chrome absent du poste | Windows, macOS : installer Google Chrome. Linux, WSL : `npx playwright install chromium` puis `sudo npx playwright install-deps chromium`. Puis relancer `npm run perf` |
 | Playwright : « Executable doesn’t exist » | navigateur de test non téléchargé | `npx playwright install chromium` dans le projet |
 | `/build-front` : « Projet déjà démarré » | la config et le BRIEF existent | utiliser `/next-step` |
 | `/next-step` : « Nouveau projet » | pas de config ni de BRIEF | lancer `/build-front <lien Figma>` |
@@ -674,7 +689,7 @@ Chaque fin de sous-agent est tracée dans `workflow/logs/agents.jsonl`.
 | « ⛔ Storybook ne répond pas » au lancement de la boucle | Storybook arrêté | `npm run storybook` dans un autre terminal, attendre « Storybook started », relancer la boucle |
 | « ⛔ Boucle arrêtée … BLOQUÉ » | un contrôle n’a pas pu tourner (commande refusée, script manquant) | lire `workflow/STOP-BOUCLE.md`, faire l’action indiquée, relancer la boucle |
 | Next DevTools MCP muet (nextjs) | serveur de développement arrêté, ou Next.js < 16 | `npm run dev` dans un second terminal |
-| La boucle s’arrête sur un composant | 3 tours ratés | lire `workflow/blocages.md`, corriger dans Claude Design si c’est visuel, relancer la boucle |
+| Un composant reste décoché après la boucle | 3 tours ROUGE (la boucle est passée au suivant) | lire `workflow/blocages.md`, corriger dans Claude Design si c’est visuel, relancer la boucle |
 | Performance rouge sur une page | image trop lourde, JavaScript trop gros, mise en page instable | demander à Claude « diagnostique la performance de <page> » (Chrome DevTools MCP si activé) |
 | Windows : le script ne se lance pas | politique d’exécution PowerShell | `powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 composants` |
 | `npm ci` : « EPERM … unlink … esbuild.exe » (Windows) | Storybook ou `npm run dev` tourne encore et verrouille le fichier | arrêter les terminaux du projet (Ctrl+C), sinon `Get-Process esbuild -ErrorAction SilentlyContinue \| Stop-Process`, puis relancer `npm ci` (ne pas arrêter tous les processus `node` : Claude Code en fait partie) |

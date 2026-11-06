@@ -3,6 +3,8 @@
 Les **skills**, **sous-agents** et **garde-fous** maison de Decade, **variabilisés** pour servir tous les projets.
 Premier plugin : **decade-front** — Figma de l’agence → audit → Claude Design → maquettes HTML / SCSS / JS ou Next.js.
 
+**Version actuelle : 1.8.8.** Nouveautés et marche à suivre pour un projet déjà démarré : [ONBOARDING.md](ONBOARDING.md), section 1.3 (« Mettre à jour le plugin » et « Quoi de neuf »).
+
 ## Trois niveaux de variables
 | Niveau | Où | Qui le maintient | Exemples |
 | --- | --- | --- | --- |
@@ -23,6 +25,7 @@ plugins/decade-front/
               decade-stack-html, decade-stack-nextjs, decade-qa, decade-motion,
               decade-regles-or, decade-portail (références HTML et Next.js), decade-stack-react,
               decade-guide-pilote (bloc « 🧭 À toi, pilote » et fiches des étapes),
+              decade-chiffrage (chiffrage à l’audit, scénarios P50 / P80 / P90),
               decade-modeles (le bon modèle pour chaque tâche, escalade),
               decade-passation-backend (livraison/backend/ pour une équipe ou une IA backend),
               vercel-react-best-practices, vercel-composition-patterns (tiers, MIT, version figée)
@@ -59,10 +62,15 @@ La stack est choisie à l’étape 1 (`/build-front`, question obligatoire, sans
 | `react` | application React sans Next.js (Vite) | decade-stack-react + skills Vercel | Storybook MCP |
 | `nextjs` | application cible en Next.js | decade-stack-nextjs (+ react) + skills Vercel | Storybook MCP, Next DevTools MCP |
 
-Skills tiers intégrés au plugin, à version figée et relus (voir `VENDOR.md`) : `vercel-react-best-practices` (performance React / Next.js) et `vercel-composition-patterns` (API des composants). Storybook MCP est en préversion : s’il ne répond pas, le travail continue sans lui.
+Skills tiers intégrés au plugin, à version figée et relus (voir `VENDOR.md`) : `vercel-react-best-practices` (performance React / Next.js) et `vercel-composition-patterns` (API des composants). Storybook MCP est en préversion : s’il ne répond pas, l’agent continue sans lui. Storybook lui-même, en revanche, doit tourner pendant les boucles (react, nextjs) : les tests des stories en dépendent, et le script de boucle refuse de démarrer sans lui.
+
+## Tests des composants dans la QA
+Chaque story Storybook est jouée comme un test (`npm run test:stories`, fichier `tests/stories.spec.ts` copié par `/build-front`) : la story s’affiche, sa fonction `play` passe, aucun problème d’accessibilité sérieux (axe), aucun débordement, en thème clair et sombre, à la plus petite et à la plus grande largeur. Une ouverture par story, 2 à 5 secondes. Un composant interactif (couche, menu, onglets, formulaire) doit avoir une story `play` qui prouve le clavier, Échap et le retour du focus.
+
+Trois verdicts : **VERT** seulement si chaque contrôle obligatoire a réellement tourné et passe (le rapport liste les commandes et leurs résultats) ; **ROUGE** si un contrôle échoue ; **BLOQUÉ** si un contrôle n’a pas pu tourner. BLOQUÉ arrête la boucle tout de suite et écrit la marche à suivre dans `workflow/STOP-BOUCLE.md`.
 
 ## Performance dans la QA
-Lighthouse CI (`@lhci/cli`, installé dans le projet) sur le site construit (en Next.js export statique : `out/` servi en local), 3 passages, médiane, **en profil mobile** (le mobile fait foi ; `/qa all` mesure aussi l’ordinateur) : score ≥ 85, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 300 ms, JS ≤ 300 Ko et images ≤ 200 Ko par page. Seuils dans `decade.config.json` → `performance` (avertissement au premier projet, bloquant ensuite). Mesuré dans la boucle des pages et par `/qa all`, jamais dans la boucle des composants. Résultats dans `qa/perf.json` et dans la page « Performance » du portail. Diagnostic d’un résultat rouge : Chrome DevTools MCP (optionnel).
+Lighthouse CI (`@lhci/cli`, installé dans le projet) sur le site construit (en Next.js export statique : `out/` servi en local), 3 passages, **en profil mobile** (le mobile fait foi ; `/qa all` mesure aussi l’ordinateur) : score ≥ 85, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 300 ms, JS ≤ 300 Ko et images ≤ 200 Ko par page. Seuils dans `decade.config.json` → `performance` (avertissement au premier projet, bloquant ensuite). Mesuré dans la boucle des pages (la page vérifiée seulement, en mobile : `npm run perf:page -- <page>`) et par `/qa all` (tout le site, mobile puis ordinateur : `npm run perf` et `npm run perf:desktop`), jamais dans la boucle des composants. 3 passages, seuils vérifiés sur le passage médian. En Next.js, le serveur de mesure utilise le port 4100, pour ne pas gêner `npm run dev` (3000). Sous WSL, et sous Linux sans Chrome, Lighthouse utilise le Chromium de Playwright ; sous WSL, avec un dossier de profil Linux (pas de dossiers `C:\Users\…` dans le projet). Résultats dans `qa/perf.json` (une ligne par page et par appareil), `qa/lighthouse/mobile` et `qa/lighthouse/ordinateur`, et dans la page « Performance » du portail. Diagnostic d’un résultat rouge : Chrome DevTools MCP (optionnel).
 
 ## Faire vivre le design system
 1. Le designer livre une mise à jour : `/sync-figma` compare le Figma à la photo prise à l’audit (nouveau, modifié, supprimé).
@@ -96,16 +104,17 @@ Réglable par projet dans `decade.config.json` → `modeles`. Mesure : hook `log
 1. Le **pilote** (chef de projet et dev backend à la fois) tape `/build-front <lien Figma>` pour démarrer, puis `/next-step` à chaque reprise.
 2. La **session principale** lit l’état du dépôt et choisit l’étape. Elle ne fait pas le travail : elle **délègue**.
 3. Chaque **sous-agent** démarre avec un contexte neuf, ses **outils limités** et ses **skills préchargés** ; il rend un résumé court.
-4. Dans les boucles, **intégrateur → contrôleur QA** : celui qui code n’est jamais celui qui valide. Seul un verdict VERT coche le backlog ; au bout de `toursMax` tours, l’écart part dans `workflow/blocages.md`.
+4. Dans les boucles, **intégrateur → contrôleur QA**, au premier plan : celui qui code n’est jamais celui qui valide. Seul un verdict VERT, prouvé par des commandes réellement lancées, coche le backlog ; au bout de `toursMax` tours, l’écart part dans `workflow/blocages.md` ; un verdict BLOQUÉ arrête la boucle (`workflow/STOP-BOUCLE.md`).
 5. Les **hooks** vérifient chaque action, et `log-agent` trace chaque fin de sous-agent dans `workflow/logs/agents.jsonl`.
 
 | Sous-agent | Rôle | Peut | Ne peut pas |
 | --- | --- | --- | --- |
 | decade-auditeur | scores A et B, go / no-go, retours agence | lire le Figma, écrire dans `audit/` | modifier le code |
 | decade-preparateur-design | pack pour Claude Design | écrire dans `design/pack/`, zipper | toucher au code |
-| decade-integrateur | composants et pages | écrire le code, lancer `npm run *` | cocher le backlog, pousser |
-| decade-controleur-qa | verdict VERT / ROUGE | lancer tests et captures | modifier un fichier |
+| decade-integrateur | composants et pages | écrire le code, lancer `npm run *` (typecheck, lint, tests des stories) | cocher le backlog, pousser |
+| decade-controleur-qa | verdict VERT / ROUGE / BLOQUÉ | lancer tests, captures et mesures | modifier un fichier |
 | decade-documentaliste | doc, portail, publication préparée | écrire la doc | pousser sur git |
+| decade-passeur-backend | passation pour l’équipe ou l’IA backend (`livraison/backend/`) | écrire la passation | modifier les styles, tokens et composants |
 
 ## Quatre couches de garde-fous
 1. **Permissions** (`.claude/settings.json`) : liste de commandes autorisées, `git push`, `rm -rf` et `.env` refusés.
@@ -148,7 +157,7 @@ Pas à pas complet (Windows compris) : [ONBOARDING.md](ONBOARDING.md), « Démar
 
 **Prérequis** (détail : ONBOARDING, section 1.1) :
 - abonnement Claude (Pro au minimum, Max conseillé) avec Claude Code et Claude Design ;
-- Node.js 22 (20.11 au minimum), Git, accès en lecture à ce dépôt, Google Chrome ;
+- Node.js 22 (20.11 au minimum), Git, accès en lecture à ce dépôt, Google Chrome (obligatoire sous Windows et macOS ; sous WSL, ou sous Linux sans Chrome, le Chromium de Playwright du projet est utilisé) ;
 - **compte Figma avec un siège Dev ou Full** (plan Professional ou plus ; sinon Figma limite le MCP à 20 appels par mois) et accès au fichier Figma de l’agence ;
 - **serveur MCP Figma branché, une fois par poste**, sous le nom `figma` :
   ```text
@@ -171,9 +180,12 @@ Par projet (10 minutes) :
 2. Lancer `claude` : la ligne `🧭 Nouveau projet…` confirme que le plugin est actif.
 3. `/decade-front:build-front <lien Figma>` pour démarrer (il revérifie Figma, ton siège et l’accès au fichier), puis `/decade-front:next-step` à chaque étape.
 
-Mettre à jour : remplacer le dossier par le nouveau zip, `/plugin marketplace update decade`, relancer `claude`. La version est montée à chaque livraison (sinon Claude Code garde l’ancienne copie en cache).
+Mettre à jour :
+1. Installation depuis GitHub : `/plugin marketplace update decade`. Installation depuis un zip : remplacer d’abord le dossier par le nouveau zip, puis la même commande.
+2. Relancer `claude` et vérifier la version dans `/plugin`. La version est montée à chaque livraison (sinon Claude Code garde l’ancienne copie en cache).
+3. Projet déjà démarré : copier `project-template/scripts/loop.ps1` et `loop.sh` dans `scripts/` du projet. Le test des stories s’installe au prochain composant ; la configuration Lighthouse et `scripts/perf-page.mjs` au prochain `/qa` ou à la prochaine page de la boucle.
 
-Boucles : `scripts/loop.sh composants` · `scripts/loop.sh pages` (Windows : `./scripts/loop.ps1 composants`).
+Boucles : `scripts/loop.sh composants` · `scripts/loop.sh pages` (Windows : `./scripts/loop.ps1 composants`). Stack react ou nextjs : lancer d’abord `npm run storybook` (et `npm run dev` pour Next.js) dans un autre terminal.
 
 ## Animations
 Les animations font partie du design system : tokens `motion.*` (durées, courbes, distances), un catalogue par composant et trois niveaux pour le mode « réduire les animations » (retirer, adoucir, garder), repris du skill *accessible-animation* d’iart-ai. Tout est défini dans Claude Design, exporté, puis appliqué par l’intégrateur ; le contrôleur QA rejoue les tests en mode réduit. Skill : `decade-motion`.

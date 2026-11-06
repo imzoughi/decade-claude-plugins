@@ -4,7 +4,7 @@ argument-hint: <lien Figma>
 allowed-tools: Read, Write, Glob, Grep, Bash(node -v), Bash(npm -v), Bash(ls *), Bash(git status), Bash(npm i -D --save-exact *), Bash(npx --no-install *), Bash(npx playwright install chromium), mcp__figma, mcp__plugin_figma_figma
 ---
 **Entrées :** lien Figma de l’agence ($ARGUMENTS) · modèle de projet Decade
-**Sorties :** `decade.config.json` (stack choisie) · `workflow/pages.md` (toutes les pages du Figma, choisies par le pilote) · `BRIEF.md` · `workflow/backlog.md` · `lighthouserc.cjs` · `.mcp.json` (react, nextjs) · liste de vérification de l’installation
+**Sorties :** `decade.config.json` (stack choisie) · `workflow/pages.md` (toutes les pages du Figma, choisies par le pilote) · `BRIEF.md` · `workflow/backlog.md` · `lighthouserc.cjs` et `lighthouserc.desktop.cjs` · `tests/stories.spec.ts` (react, nextjs) · `.mcp.json` (react, nextjs) · liste de vérification de l’installation
 
 Tu démarres un projet Decade. La personne en face (le pilote) n’est pas développeuse front : phrases courtes, sans jargon.
 
@@ -13,7 +13,7 @@ Tu démarres un projet Decade. La personne en face (le pilote) n’est pas déve
 - Sans lien Figma dans $ARGUMENTS : demande-le, sans rien créer.
 
 ## 1. Vérifier l’installation
-Coche et affiche : Node ≥ 20.11 et npm (`node -v`, `npm -v`) · serveur MCP Figma joignable : appelle l’outil `whoami` du serveur Figma (serveur `figma`, ou `plugin_figma_figma` si Figma est installé en plugin) et affiche l’e-mail, le plan et le siège · lecture du fichier de l’agence (métadonnées de la première page) · plugin decade-front actif · Google Chrome installé (Lighthouse CI l’utilise) · skills impeccable et ui-ux-pro-max (conseillés, installés depuis leur dépôt officiel : voir ONBOARDING 1.5). Après l’outillage (section 4), vérifie aussi `npx --no-install lhci --version` et `npx --no-install playwright --version`.
+Coche et affiche : Node ≥ 20.11 et npm (`node -v`, `npm -v`) · serveur MCP Figma joignable : appelle l’outil `whoami` du serveur Figma (serveur `figma`, ou `plugin_figma_figma` si Figma est installé en plugin) et affiche l’e-mail, le plan et le siège · lecture du fichier de l’agence (métadonnées de la première page) · plugin decade-front actif · Google Chrome installé (Windows, macOS : Lighthouse CI l’utilise ; sous Linux et WSL, le Chromium de Playwright, installé à l’étape 4, suffit) · skills impeccable et ui-ux-pro-max (conseillés, installés depuis leur dépôt officiel : voir ONBOARDING 1.5). Après l’outillage (section 4), vérifie aussi `npx --no-install lhci --version` et `npx --no-install playwright --version`.
 
 Pour chaque point manquant, donne l’action exacte, avec la section de l’ONBOARDING à suivre :
 - aucun serveur Figma : ONBOARDING 1.4 (une commande, puis `/mcp` → Authenticate) ; arrête-toi là ;
@@ -28,7 +28,7 @@ Applique le skill `decade-brief` : d’abord l’**inventaire de toutes les page
 Si tu t’arrêtes pour attendre le choix des pages, termine quand même par le bloc « 🧭 À toi, pilote » : à faire maintenant, choisir les pages (numéros, « recommandé », ou cases de `workflow/pages.md`).
 
 ## 4. Outiller selon la stack
-- Toutes les stacks : installe Lighthouse CI dans le projet, version fixée (`npm i -D --save-exact @lhci/cli@0.15.1`), copie `perf/lighthouserc.cjs` (profil mobile) et `perf/lighthouserc.desktop.cjs` (profil ordinateur) du skill `decade-qa` à la racine, et ajoute les scripts npm `perf` (`lhci autorun --config=./lighthouserc.cjs`) et `perf:desktop` (`lhci autorun --config=./lighthouserc.desktop.cjs`). Il utilise le Chrome du poste et garde ses rapports en local (`qa/lighthouse/`).
+- Toutes les stacks : installe Lighthouse CI dans le projet, version fixée (`npm i -D --save-exact @lhci/cli@0.15.1`), copie `perf/lighthouserc.cjs` (profil mobile) et `perf/lighthouserc.desktop.cjs` (profil ordinateur) du skill `decade-qa` à la racine, et ajoute les scripts npm `perf` (`lhci autorun --config=./lighthouserc.cjs`) et `perf:desktop` (`lhci autorun --config=./lighthouserc.desktop.cjs`) ; copie aussi `perf/perf-page.mjs` dans `scripts/` et ajoute `perf:page` (`node scripts/perf-page.mjs`), qui mesure une seule page (boucle des pages). Il utilise le Chrome du poste (sous Linux et WSL, le Chromium de Playwright), mesure sur le port 4100 en Next.js (react : `vite preview`, 4173 ; html : `dist/` servi par Lighthouse CI) et garde ses rapports en local (`qa/lighthouse/mobile`, `qa/lighthouse/ordinateur`).
 - `nextjs` : copie aussi `perf/serve-static.mjs` dans `scripts/` (serveur local sans dépendance, pour mesurer `out/` quand le projet est en export statique : `next start` ne fonctionne pas dans ce mode).
 - Toutes les stacks : installe Playwright et axe-core dans le projet, versions fixées (`npm i -D --save-exact @playwright/test@1.63.0 @axe-core/playwright@4.13.0`), puis le navigateur de test une seule fois (`npx playwright install chromium`). Le contrôleur QA s’en sert pour les captures et l’accessibilité.
 - `react`, `nextjs` : copie `tests/stories.spec.ts` du skill `decade-qa` dans `tests/` et ajoute le script npm `test:stories` (`playwright test tests/stories.spec.ts`). Il joue chaque story comme un test (rendu, fonction play, axe, débordement) ; les boucles et `/qa` s’en servent.

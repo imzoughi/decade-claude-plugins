@@ -15,21 +15,22 @@ Largeurs : `decade.config.json` → `breakpoints`.
 | Captures | `npm run shots` | ni débordement, ni texte coupé, ni chevauchement, cartes de même hauteur |
 | Accessibilité | axe via Playwright | aucun problème sérieux ; contraste ≥ 4,5:1 |
 | Mouvement | `npm run test:ui` en mode réduit émulé | niveaux du catalogue respectés, pause sur tout défilement auto, rien de bloqué |
-| Performance | `npm run perf` (mobile, fait foi) ; `/qa all` : aussi `npm run perf:desktop` (ordinateur) | LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 300 ms, score ≥ 85, JS ≤ 300 Ko, images ≤ 200 Ko par page (seuils de `performance` dans la config) |
+| Performance | boucle des pages : `npm run perf:page -- <page>` (mobile, fait foi) ; `/qa all` : `npm run perf` puis `npm run perf:desktop` (ordinateur) | LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 300 ms, score ≥ 85, JS ≤ 300 Ko, images ≤ 200 Ko par page (seuils de `performance` dans la config) |
 | Code React (react, nextjs) | lecture | règles CRITICAL et HIGH de `vercel-react-best-practices` respectées ; pas d’empilement de booléens (`vercel-composition-patterns`) |
 | Erreurs Next.js (nextjs) | Next DevTools MCP `get_errors` | aucune erreur de compilation, d’exécution ou d’hydratation |
 | Règles du BRIEF | lecture | casse, police des titres, boutons, icônes conformes |
 
 ## Performance : quand et comment
-- Outil : `@lhci/cli`, dépendance de développement du projet (installée par `/build-front`), qui pilote le Chrome du poste. Les rapports restent en local (`qa/lighthouse/`), jamais d’envoi vers un stockage public.
+- Outil : `@lhci/cli`, dépendance de développement du projet (installée par `/build-front`), qui pilote le Chrome du poste (sous Linux et WSL, le Chromium de Playwright). Serveur de mesure sur le port 4100 en Next.js, pour laisser `npm run dev` (3000) ouvert (react : `vite preview` sur 4173 ; html : `dist/` servi par Lighthouse CI). Les rapports restent en local (`qa/lighthouse/mobile`, `qa/lighthouse/ordinateur`), jamais d’envoi vers un stockage public.
 - **Le mobile fait foi** : Google classe les sites sur leur version mobile, et la plupart des visites e-commerce se font sur téléphone. `perf/lighthouserc.cjs` utilise le profil mobile de Lighthouse (4G lente, processeur ralenti) ; `perf/lighthouserc.desktop.cjs` mesure l’ordinateur, à titre d’information, mêmes seuils.
-- Mesure sur le site **construit** (html : `dist/` ; nextjs : `next build` puis `next start`, ou en export statique `out/` servi par `scripts/serve-static.mjs`, basePath compris ; react : `vite build` puis `vite preview`), 3 passages, valeur médiane.
-- Chemins mesurés : `performance.urls` dans la config s’il est rempli (ex. `["/", "/panier"]`), sinon `/<page>` pour chaque page de `pages`.
+- Mesure sur le site **construit** (html : `dist/` ; nextjs : `next build` puis `next start`, ou en export statique `out/` servi par `scripts/serve-static.mjs`, basePath compris ; react : `vite build` puis `vite preview`), 3 passages ; les seuils sont vérifiés sur le passage médian (`aggregationMethod: "median-run"`).
+- Chemins mesurés : `performance.urls` dans la config s’il est rempli (ex. `["/", "/panier"]`), sinon `/<page>` pour chaque page de `pages` (html : `/<page>.html`). `npm run perf:page -- <page>` ne mesure que cette page.
 - Dans la boucle des **pages** : la page vérifiée, en mobile seulement. Dans `/qa all` : toutes les pages, en mobile puis en ordinateur. Jamais dans la boucle des composants.
 - On mesure ce que le front maîtrise (affichage, stabilité, poids) : les données sont fictives, pas de test serveur ni d’API.
 - `performance.bloquant` vaut false au premier projet (avertissement), puis true ; on resserre les seuils projet après projet.
 - Résultat : `qa/perf.json` (une ligne par page et par appareil : `page`, `appareil` (`mobile` ou `ordinateur`), score, LCP, CLS, TBT, poids JS, poids images, `ok`), repris par la page « Performance » du portail. Une ligne sans `appareil` (ancienne mesure) est une mesure ordinateur.
 - Navigateur : `lighthouserc.cjs` choisit seul le Chromium de Playwright sous WSL (et sous Linux sans Chrome), sauf si `CHROME_PATH` est défini. Sans cela, sous WSL, Lighthouse lancerait le Chrome de Windows, qui crée des dossiers `C:\Users\…\lighthouse.xxxx` dans le projet.
+- Projet démarré avant la 1.8.8 : copie `perf/perf-page.mjs` dans `scripts/`, ajoute le script `perf:page` (`node scripts/perf-page.mjs`), et dans `lighthouserc.cjs` le filtre `DECADE_PERF_PAGES` et `aggregationMethod: "median-run"`, en gardant les adaptations du projet.
 - Projet démarré avant la 1.8.7 : si `lighthouserc.cjs` utilise le port 3000 ou n’a pas le bloc `chromeFlags` (WSL), reprends ces deux réglages du skill (port 4100, second dossier de profil sous WSL) en gardant les adaptations du projet.
 - Projet démarré avant la 1.8.6 : si `lighthouserc.cjs` n’a pas la fonction `chromePath()` du skill, ajoute-la (avec `chromePath` dans `collect`) en gardant les adaptations du projet.
 - Projet démarré avant la 1.8.5 : si `lighthouserc.desktop.cjs` manque, copie-le depuis le skill et ajoute le script `perf:desktop` ; si `lighthouserc.cjs` force `preset: "desktop"`, retire ce réglage (et range ses rapports dans `qa/lighthouse/mobile`) en gardant les adaptations du projet (routes, port).

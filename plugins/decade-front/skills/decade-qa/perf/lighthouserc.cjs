@@ -41,7 +41,14 @@ const nextConfig = ["next.config.ts", "next.config.mjs", "next.config.js"].map((
 const nextExport = stack === "nextjs" && /output\s*:\s*["'`]export["'`]/.test(nextConfig);
 
 // Chemins mesurés : performance.urls s’il est rempli (ex. ["/", "/panier"]), sinon un chemin par page de la config.
-const paths = Array.isArray(p.urls) && p.urls.length ? p.urls : (cfg.pages || []).map((slug) => (stack === "html" ? `/${slug}.html` : `/${slug}`));
+const toPath = (slug) => (stack === "html" ? `/${slug}.html` : `/${slug}`);
+let paths = Array.isArray(p.urls) && p.urls.length ? p.urls : (cfg.pages || []).map(toPath);
+// Une seule page (boucle des pages) : `npm run perf:page -- <page>` (scripts/perf-page.mjs) remplit DECADE_PERF_PAGES.
+const seules = (process.env.DECADE_PERF_PAGES || "").split(",").map((s) => s.trim()).filter(Boolean);
+if (seules.length) {
+  const choisis = paths.filter((u) => seules.some((slug) => u === toPath(slug) || u.replace(/\/$/, "").endsWith("/" + slug)));
+  paths = choisis.length ? choisis : seules.map(toPath);
+}
 
 let collect;
 if (stack === "html") collect = { staticDistDir: "./dist", url: paths };
@@ -53,6 +60,7 @@ module.exports = {
   ci: {
     collect: { numberOfRuns: 3, settings: chromeFlags ? { chromeFlags } : {}, ...(chromePath() ? { chromePath: chromePath() } : {}), ...collect }, // pas de preset : profil mobile de Lighthouse (4G lente, processeur ralenti)
     assert: {
+      aggregationMethod: "median-run", // seuils vérifiés sur le passage médian (et non sur le meilleur, réglage par défaut de Lighthouse CI)
       assertions: {
         "categories:performance": [level, { minScore: (p.scoreMin ?? 85) / 100 }],
         "largest-contentful-paint": [level, { maxNumericValue: p.lcpMs ?? 2500 }],

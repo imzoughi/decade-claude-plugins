@@ -13,7 +13,8 @@ Chemins relatifs à `plugins/decade-front/`.
 | Règles d’or du design system (9 règles) | `skills/decade-regles-or/regles-or.md` | prompts Claude Design, intégrateur, contrôleur QA ; hook `check-tokens` (règle 1) |
 | Accessibilité des animations (3 niveaux, pause, mouvement réduit) | `skills/decade-motion/SKILL.md`, `skills/decade-motion/catalogue.md` | Claude Design, intégrateur, contrôleur QA |
 | Contrôles QA (build, doc, interactions, captures, accessibilité, mouvement, performance, React, Next.js, BRIEF) | `skills/decade-qa/SKILL.md` | agent `decade-controleur-qa`, commande `/qa` |
-| Seuils de performance (Lighthouse CI) | `skills/decade-qa/perf/lighthouserc.cjs`, réglages `performance` de `decade.config.json` | `npm run perf` |
+| Seuils de performance (Lighthouse CI, profil mobile de référence, ordinateur à titre d’information) | `skills/decade-qa/perf/lighthouserc.cjs` et `lighthouserc.desktop.cjs`, réglages `performance` de `decade.config.json` | `npm run perf` (mobile), `npm run perf:desktop` (ordinateur), `npm run perf:page -- <page>` (une page, boucle des pages) |
+| Tests des stories (rendu, fonction play, axe, débordement, clair et sombre) et verdicts VERT, ROUGE, BLOQUÉ | `skills/decade-qa/tests/stories.spec.ts`, `skills/decade-qa/SKILL.md` | `npm run test:stories`, agent `decade-controleur-qa` |
 | Règles React / Next.js (copiées de Vercel) | `skills/vercel-react-best-practices/`, `skills/vercel-composition-patterns/` | intégrateur, contrôleur QA (stacks react et nextjs) |
 | Conventions par stack | `skills/decade-stack-html/`, `skills/decade-stack-react/`, `skills/decade-stack-nextjs/` | intégrateur |
 | Grille de complexité et formule de chiffrage | `skills/decade-chiffrage/SKILL.md`, `skills/decade-chiffrage/parametres.json` | agent `decade-auditeur`, commande `/audit` |
