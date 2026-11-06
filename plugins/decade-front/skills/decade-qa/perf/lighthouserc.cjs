@@ -3,6 +3,7 @@
 // Outil : @lhci/cli, installé dans les devDependencies du projet (npm run perf = lhci autorun). Rapports gardés en local.
 const fs = require("fs");
 const os = require("os");
+const path = require("path");
 const { execSync } = require("child_process");
 
 // Navigateur. Sous WSL (Ubuntu dans Windows), Lighthouse prendrait le Chrome de Windows, qui crée des dossiers
@@ -21,6 +22,15 @@ function chromePath() {
   if (wsl) console.warn("⚠ WSL : Chromium Linux introuvable. Lance « npx playwright install chromium » puis « sudo npx playwright install-deps chromium », sinon Lighthouse utilisera le Chrome de Windows.");
   return undefined;
 }
+
+// Sous WSL, le lanceur de Lighthouse donne toujours au navigateur un dossier de profil au format Windows
+// (« C:\Users\…\lighthouse.xxxx »), qu’un Chromium Linux crée comme un dossier du projet. On ajoute un second
+// dossier de profil, Linux, dans le dossier temporaire : Chromium retient le dernier donné.
+const isWsl = process.platform === "linux" && /microsoft/i.test(os.release());
+const chromeFlags = isWsl ? `--user-data-dir=${fs.mkdtempSync(path.join(os.tmpdir(), "decade-lighthouse-"))}` : undefined;
+
+// Port du serveur de mesure : 4100, pour ne pas entrer en conflit avec `npm run dev` (3000), qui reste ouvert pendant les boucles.
+const PORT = 4100;
 const cfg = require("./decade.config.json");
 const p = cfg.performance || {};
 const level = p.bloquant ? "error" : "warn";
@@ -35,13 +45,13 @@ const paths = Array.isArray(p.urls) && p.urls.length ? p.urls : (cfg.pages || []
 
 let collect;
 if (stack === "html") collect = { staticDistDir: "./dist", url: paths };
-else if (nextExport) collect = { startServerCommand: "node scripts/serve-static.mjs out 3000", startServerReadyPattern: "prêt", url: paths.map((u) => "http://localhost:3000" + u) };
-else if (stack === "nextjs") collect = { startServerCommand: "npm run start", url: paths.map((u) => "http://localhost:3000" + u) };
+else if (nextExport) collect = { startServerCommand: `node scripts/serve-static.mjs out ${PORT}`, startServerReadyPattern: "prêt", url: paths.map((u) => `http://localhost:${PORT}` + u) };
+else if (stack === "nextjs") collect = { startServerCommand: `npm run start -- -p ${PORT}`, url: paths.map((u) => `http://localhost:${PORT}` + u) };
 else collect = { startServerCommand: "npm run preview", url: paths.map((u) => "http://localhost:4173" + u) };
 
 module.exports = {
   ci: {
-    collect: { numberOfRuns: 3, settings: {}, ...(chromePath() ? { chromePath: chromePath() } : {}), ...collect }, // pas de preset : profil mobile de Lighthouse (4G lente, processeur ralenti)
+    collect: { numberOfRuns: 3, settings: chromeFlags ? { chromeFlags } : {}, ...(chromePath() ? { chromePath: chromePath() } : {}), ...collect }, // pas de preset : profil mobile de Lighthouse (4G lente, processeur ralenti)
     assert: {
       assertions: {
         "categories:performance": [level, { minScore: (p.scoreMin ?? 85) / 100 }],

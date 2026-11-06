@@ -177,7 +177,7 @@ Quand tu reçois une nouvelle version :
 
 > Claude Code garde une copie du plugin en cache, rangée par **numéro de version**. Si le numéro n’a pas changé, il ne relit rien : la version est montée à chaque livraison du plugin. En cas de doute (ou d’erreur « Duplicate hooks file detected »), voir le Dépannage.
 
-#### Quoi de neuf (1.8.2 à 1.8.6)
+#### Quoi de neuf (1.8.2 à 1.8.7)
 
 | Version | Ce qui change pour toi |
 | --- | --- |
@@ -185,7 +185,8 @@ Quand tu reçois une nouvelle version :
 | 1.8.3 | Délai des tests de stories adapté au premier passage (compilation de Storybook). |
 | 1.8.4 | Tests de stories **environ 4 fois plus rapides** (une ouverture par story). Les agents de la boucle travaillent au premier plan : plus de composant perdu en route. |
 | 1.8.5 | Performance mesurée **sur mobile** (référence), et sur ordinateur dans `/qa all`. |
-| 1.8.6 | Sous WSL (Ubuntu dans Windows), Lighthouse utilise le Chromium de Playwright au lieu du Chrome de Windows : plus de dossiers `C:\Users\…\lighthouse.xxxx` dans le projet. |
+| 1.8.6 | Sous WSL (Ubuntu dans Windows), Lighthouse utilise le Chromium de Playwright au lieu du Chrome de Windows. |
+| 1.8.7 | Sous WSL, plus aucun dossier `C:\Users\…\lighthouse.xxxx` dans le projet. La mesure de performance utilise le port 4100 : plus de conflit avec `npm run dev` (port 3000). |
 
 #### Le nom des commandes
 
@@ -677,8 +678,9 @@ Chaque fin de sous-agent est tracée dans `workflow/logs/agents.jsonl`.
 | Performance rouge sur une page | image trop lourde, JavaScript trop gros, mise en page instable | demander à Claude « diagnostique la performance de <page> » (Chrome DevTools MCP si activé) |
 | Windows : le script ne se lance pas | politique d’exécution PowerShell | `powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 composants` |
 | `npm ci` : « EPERM … unlink … esbuild.exe » (Windows) | Storybook ou `npm run dev` tourne encore et verrouille le fichier | arrêter les terminaux du projet (Ctrl+C), sinon `Get-Process esbuild -ErrorAction SilentlyContinue \| Stop-Process`, puis relancer `npm ci` (ne pas arrêter tous les processus `node` : Claude Code en fait partie) |
-| WSL : des dossiers `C:\Users\…\AppData\Local\lighthouse.xxxx` apparaissent dans le projet | Lighthouse a lancé le Chrome de Windows depuis Ubuntu (plugin < 1.8.6) | mettre le plugin à jour (1.8.6) puis lancer `/decade-front:qa` ; nettoyer avec `rm -rf -- ./C:\\Users*` ; si le message « Chromium Linux introuvable » s’affiche : `npx playwright install chromium` puis `sudo npx playwright install-deps chromium` |
-| WSL : fichiers `…:Zone.Identifier` dans le projet | fichiers copiés depuis Windows | `find . -path ./node_modules -prune -o -name '*:Zone.Identifier' -print -delete` ; travailler dans un seul environnement (tout dans WSL, ou tout sous Windows) |
+| WSL : des dossiers `C:\Users\…\AppData\Local\lighthouse.xxxx` apparaissent dans le projet | sous WSL, le lanceur de Lighthouse donne au navigateur un dossier de profil au format Windows (plugin < 1.8.7) | mettre le plugin à jour (1.8.7) puis lancer `/decade-front:qa` ; vérifier d’abord avec `ls -d -- ./C:\\Users*`, puis nettoyer avec `rm -rf -- ./C:\\Users*` (ne supprime que les dossiers dont le nom commence par `C:\Users`, à la racine du projet) ; si le message « Chromium Linux introuvable » s’affiche : `npx playwright install chromium` puis `sudo npx playwright install-deps chromium` |
+| WSL : fichiers `…:Zone.Identifier` dans le projet | fichiers copiés depuis Windows | aperçu : `find . -type f -name '*:Zone.Identifier' -not -path './node_modules/*'`, puis la même commande suivie de ` -delete` ; travailler dans un seul environnement (tout dans WSL, ou tout sous Windows) |
+| `npm run perf` : « EADDRINUSE … :3000 » | `npm run dev` occupe le port 3000 (plugin < 1.8.7) | mettre le plugin à jour (1.8.7) puis lancer `/decade-front:qa` ; en attendant, arrêter `npm run dev` pendant la mesure |
 | `npm run test:stories -- -g "X"` teste toutes les stories (Windows) | PowerShell supprime le `--` | `npx playwright test tests/stories.spec.ts -g "X"` |
 | Une story échoue au premier passage par délai dépassé | Storybook compile la story à la demande | relancer ; laisser Storybook ouvert entre deux boucles évite la compilation |
 | La doc affiche du Markdown brut (`**`, `|---|`, `#`) ou n’a pas le style habituel | doc écrite sans le kit Decade | `/decade-front:docs` : remet la doc sur le kit, la reconstruit et la contrôle |
