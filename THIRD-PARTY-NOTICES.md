@@ -1,6 +1,6 @@
 # Composants tiers et licences
 
-Ce fichier recense tout ce qui, dans le plugin `decade-front`, vient d’un tiers, sous quelle licence, et comment on l’utilise. À tenir à jour à chaque ajout ou mise à jour d’un composant tiers (et à relire à chaque montée de version).
+Ce fichier recense tout ce qui, dans les plugins `decade-front` et `design-figma` (section 7), vient d’un tiers, sous quelle licence, et comment on l’utilise. À tenir à jour à chaque ajout ou mise à jour d’un composant tiers (et à relire à chaque montée de version).
 
 > Ce recensement est un travail d’ingénierie, pas un avis juridique. Les licences ont été relevées à la date indiquée ; elles peuvent changer d’une version à l’autre de chaque projet.
 
@@ -58,3 +58,17 @@ WCAG 2.2 et les motifs WAI-ARIA (W3C), les heuristiques de Nielsen, Core Web Vit
 ## 6. Licence du plugin lui-même
 
 Dépôt privé. La licence du plugin `decade-front` reste à déclarer par son propriétaire (fichier `LICENSE` à la racine).
+
+## 7. Plugin `design-figma`
+
+Relevé le : 6 novembre 2026. Détail et liens : [`plugins/design-figma/CREDITS.md`](plugins/design-figma/CREDITS.md).
+
+| Composant | Licence | Usage dans le plugin |
+|---|---|---|
+| impeccable (Paul Bakaus) | Apache-2.0 | inspiré, reformulé en français (`skills/figma-design-agent/references/quality-standards.md`, `review-rubric.md`) ; rien n’est copié |
+| UI/UX Pro Max | MIT | inspiré, reformulé : règles de style par type de produit (`quality-standards.md`) ; rien n’est copié |
+| Lucide (icônes) | ISC, et MIT pour les icônes issues de Feather | **non redistribué** : `scripts/lucide.py` télécharge le paquet npm `lucide-static` à la demande ; la mention de licence accompagne les icônes livrées (page Handoff, `lucide.py license`) |
+| class-variance-authority | Apache-2.0 | non distribué : importé par le code du projet si le profil Tailwind est choisi (squelettes `*.variants.ts`) |
+| Base UI (`@base-ui/react`) | MIT | non utilisé en v1 ; évolution prévue (`ROADMAP.md` du plugin) |
+
+Normes et conventions citées, non reproduites : WCAG 2.2 (W3C), RGAA 4.1.2, European Accessibility Act, heuristiques de Nielsen, BEM, ITCSS (Harry Roberts), format W3C Design Tokens (DTCG).

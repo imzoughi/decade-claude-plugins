@@ -1,0 +1,140 @@
+# design-figma
+
+**Une équipe d'agents de design qui produit dans Figma des interfaces professionnelles, accessibles et
+prêtes à coder.**
+
+Vous décrivez un besoin, par exemple « une landing page pour notre offre B2B ». L'équipe enchaîne la
+recherche UX, le design system, les écrans et un contrôle qualité indépendant. Elle livre un fichier
+Figma structuré pour que le plugin **figma-to-code** l'implémente sans approximation.
+
+Version 0.6.0, par Decade, agence spécialiste du e-commerce.
+
+---
+
+## Ce que fait le plugin
+
+| Étape | Agent | Ce que vous obtenez |
+|---|---|---|
+| 0. Brief guidé | Lead design + pilote de projet | questionnaire en 7 tours (offre, plateforme, cible, périmètre, marque, direction visuelle, contenus) ; `00-brief.md` avec les implications de design et les points à confirmer avec le client |
+| 1. Recherche UX | UX Researcher | personas, parcours, benchmark sourcé, inventaire écrans × états × composants, exigences d'accessibilité |
+| 2. Design system | Design System Architect | 2 ou 3 directions visuelles au choix, puis dans Figma : variables (OKLCH, code syntax), styles, composants avec tous leurs états |
+| 3. Écrans | UI Designer | écrans aux **7 breakpoints** (320 · 375 · 425 · 768 · 1024 · 1440 · 2560), états (y compris e-commerce : rupture, promo, panier vide…), parcours de focus, annotations d'accessibilité, **exports retina** |
+| 3b. Prototype | Motion & Interaction Designer | composants interactifs, parcours navigables (Laptop L et Mobile M), animations des composants et éléments, variante mouvement réduit, fiche motion |
+| 4. Revue | Design QA (indépendant) | note sur 40, audit WCAG 2.2 AA / RGAA, constats classés de P0 à P3, jusqu'à 2 boucles de correction |
+| 5. Handoff | Lead design | `04-handoff.md`, une page Handoff dans Figma et les liens prêts pour figma-to-code |
+
+Points forts :
+
+- **Accessibilité intégrée dès le design** : WCAG 2.2 AA, qui couvre le RGAA 4.1.2. Pour
+  l'e-commerce, l'European Accessibility Act s'applique depuis le 28 juin 2025.
+- **Anti « IA générique »** : des standards de typographie, de couleur, d'espace et de rédaction
+  inspirés de UI UX Pro Max et d'Impeccable (voir [CREDITS.md](CREDITS.md)).
+- **Spécialiste e-commerce** : référentiel Decade appliqué par défaut (écrans types PLP / PDP / panier / tunnel, composants, états, règles Baymard, obligations Omnibus, CNIL et EAA, contraintes de plateforme).
+- **7 breakpoints standard et retina** : 4 mises en page conçues et 3 dérivées. Exports @2x et @3x, sans écrans dupliqués.
+- **Prototype et motion** : interactions, parcours cliquables et animations, avec une alternative en mouvement réduit.
+- **Convention de nommage Decade** (`naming-conventions.md`) : un même nom de la variable Figma à la classe CSS ; tokens `famille/rôle/variante/état`, calques de composant nommés qui deviennent éléments BEM, classes de module ou slots Tailwind ; contrôle automatique dans le rapport du kit.
+- **Kit design system prêt pour le code**, généré depuis Figma et inspiré de Claude Design : `tokens.css`, squelettes de code selon l'**architecture CSS** du projet (**BEM + ITCSS**, standard Decade ; Tailwind ; CSS Modules), types TypeScript des composants, contrat `components.json`, fiches composants, format DTCG, rapport de synchronisation. Publication possible comme design system navigable sur claude.ai.
+- **Contrat de handoff en 14 points**, aligné sur ce que lit figma-to-code.
+- **Icônes Lucide par défaut**, sous licence ISC compatible avec un usage commercial. Elles sont nommées
+  comme dans `lucide-react`, ce qui évite l'export SVG côté code.
+- **Vous gardez la main** : un checkpoint après la recherche, le choix de la direction visuelle et une
+  validation finale. En mode *Direct*, une validation à chaque étape.
+
+---
+
+## Composants
+
+| Type | Nom | Rôle |
+|---|---|---|
+| Skill | `design-team` | Point d'entrée principal : orchestre tout le process |
+| Skill | `design-brief` | Questionnaire guidé de lancement pour le pilote, et questionnaire à envoyer au client |
+| Skill | `ux-research-agent` | Rôle UX Researcher, utilisable seul pour cadrer un écran |
+| Skill | `figma-design-agent` | Rôles Design System Architect, UI Designer et Design QA |
+| Skill | `design-review` | Audit autonome d'un fichier Figma existant |
+| Script | `palette.py` | Gammes OKLCH, neutres teintés, contrastes WCAG (Python, sans dépendance) |
+| Script | `audit-handoff.js` | Audit structurel du fichier Figma, en lecture seule |
+| Script | `export-design-system.js` et `build-ds-kit.py` | Kit design system : export Figma, puis génération des tokens CSS, des squelettes BEM + ITCSS, Tailwind ou CSS Modules, des types et des fiches composants, contrôle du nommage |
+| Script | `lucide.py` et `import-lucide.js` | Icônes **Lucide** par défaut (licence ISC) : recherche, récupération et création des composants `icon/<nom>` dans Figma |
+| Modèles | brief, état partagé, handoff, prompt des sous-agents | Fichiers de travail standardisés |
+
+Le plugin n'embarque pas d'agents dédiés, de hooks ni de serveur MCP propre : il s'appuie sur le
+connecteur Figma de votre compte.
+
+---
+
+## Installation et prérequis
+
+1. **Installer le plugin**, depuis le dépôt [imzoughi/decade-claude-plugins](https://github.com/imzoughi/decade-claude-plugins)
+   (marketplace `decade`). Dans Claude Code, une commande à la fois :
+
+   ```text
+   /plugin marketplace add imzoughi/decade-claude-plugins
+   /plugin install design-figma@decade
+   ```
+
+   Puis relancer Claude Code et vérifier la version dans `/plugin`. Mise à jour :
+   `/plugin marketplace update decade`. Dans l'app Claude (Cowork), ajouter ce dépôt comme marketplace
+   dans les paramètres des plugins, ou ouvrir le fichier `design-figma.plugin` livré en zip.
+2. **Connecter Figma** (obligatoire) : dans Claude, *Paramètres → Connecteurs → Figma*, puis se
+   connecter avec un compte Figma qui a un siège d'édition sur les fichiers visés. L'écriture dans
+   Figma passe par le serveur MCP officiel de Figma.
+3. **Recommandé** :
+   - plugin **Figma** (guides `figma-use`, `figma-generate-library`, `figma-generate-design`). Sans lui,
+     les agents lisent ces guides directement depuis le connecteur ;
+   - plugin **Design** d'Anthropic (synthèse de recherche, critique, revue d'accessibilité, UX writing) ;
+   - plugin **figma-to-code** (Decade) pour l'étape suivante.
+4. **Optionnel** : les skills open source **ui-ux-pro-max** et **impeccable**. Ils sont utilisés
+   automatiquement s'ils sont installés.
+5. **Conseillé** : connecter un dossier de votre ordinateur. Les fichiers de travail (brief, recherche,
+   revue, handoff) y sont enregistrés dans `design-team/<projet>/`.
+
+---
+
+## Démarrage rapide
+
+```
+Lance l'équipe design pour la page d'accueil de notre nouvelle boutique de cosmétiques bio.
+Charte : logo et couleurs dans le dossier Brand. Fichier Figma : nouveau. Mode Direct.
+```
+
+```
+Audite ce design avant dev : https://www.figma.com/design/XXXX/Maquette?node-id=12-34
+```
+
+```
+Fais seulement la recherche UX pour un tunnel de commande en 3 étapes.
+```
+
+Pour le pas-à-pas complet, voir le **[guide d'utilisation](docs/guide-utilisation.md)**.
+
+---
+
+## Documentation
+
+| Document | Pour qui | Contenu |
+|---|---|---|
+| [Guide d'utilisation](docs/guide-utilisation.md) | Toute l'équipe | Lancer un projet, les checkpoints, les modes, bien rédiger un brief, exemples |
+| [Architecture](docs/architecture.md) | Lead, contributeurs | Rôles, pipeline, fichiers partagés, règles de coordination |
+| [Intégration figma-to-code](docs/integration-figma-to-code.md) | Dev front | Contrat de handoff, enchaînement, correspondance des tokens |
+| [FAQ et dépannage](docs/faq-depannage.md) | Tous | Problèmes fréquents et solutions |
+| [Crédits](CREDITS.md) | — | Sources et licences des principes repris |
+| [Changelog](CHANGELOG.md) | — | Historique des versions |
+| [Feuille de route](ROADMAP.md) | Lead, contributeurs | Évolutions prévues, dont le socle de composants Base UI |
+
+---
+
+## Limites connues (v0.5.0)
+
+- **Écriture séquentielle** : le connecteur Figma n'accepte qu'une écriture à la fois. Les agents
+  Design System et UI travaillent donc l'un après l'autre. Comptez de 20 à 60 minutes selon le
+  périmètre.
+- **Périmètre** : 3 écrans au maximum par passage (× 7 breakpoints), pour garder une qualité élevée.
+- **Animations Figma** : les animations par images clés dépendent de l'activation de l'API motion de Figma sur votre compte. Sans elle, le prototype utilise Smart Animate et les animations sont décrites dans la fiche motion.
+- **Vérification du mouvement** : `get_screenshot` montre l'état au repos ; le contrôle passe par un export vidéo échantillonné, qui est lent.
+- **Images** : sans assets fournis, des emplacements `img-*` marqués « à fournir » sont créés. La
+  génération d'images Figma est possible mais **payante (crédits IA Figma)** : elle demande toujours
+  votre accord.
+- **Contrôles automatisés** : `audit-handoff.js` ne détecte pas les instances détachées, et les
+  annotations Dev Mode dépendent de votre offre Figma. Ces points sont vérifiés visuellement par le QA.
+- **Accessibilité** : la revue du design ne remplace pas un audit RGAA du site développé. Elle
+  supprime en amont la majorité des défauts.
