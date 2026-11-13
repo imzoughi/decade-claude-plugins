@@ -26,7 +26,8 @@
     "tbtMs": 300,
     "jsKo": 300,
     "imagesKo": 200,
-    "urls": []
+    "urls": [],
+    "routes": {}
   },
   "outils": {
     "storybookMcp": true,

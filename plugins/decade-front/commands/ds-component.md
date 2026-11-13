@@ -7,7 +7,7 @@ argument-hint: <NomDuComposant>
 
 Composant : $1. Nombre de tours : `boucles.toursMax` dans `decade.config.json` (3 par défaut).
 
-0. Préalables (react, nextjs) : si `tests/stories.spec.ts` manque ou diffère de `tests/stories.spec.ts` du skill `decade-qa`, copie-le ; si le script npm `test:stories` manque dans `package.json`, ajoute `"test:stories": "playwright test tests/stories.spec.ts"`.
+0. Préalables (react, nextjs) : si `tests/stories.spec.ts` manque ou diffère de `tests/stories.spec.ts` du skill `decade-qa`, copie-le ; si le script npm `test:stories` manque dans `package.json`, ajoute `"test:stories": "playwright test tests/stories.spec.ts"` ; si `test:ui` lance tout le dossier de tests sans filtre (ex. `playwright test`), ajoute-lui `--grep-invert @stories`, pour que les parcours de page ne rejouent pas toutes les stories.
 
 Lance chaque sous-agent **au premier plan** et attends son résultat avant de continuer, jamais en arrière-plan : en boucle, la session s’arrête dès que tu rends la main, et un sous-agent en arrière-plan serait perdu.
 

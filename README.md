@@ -3,7 +3,7 @@
 Les **skills**, **sous-agents** et **garde-fous** maison de Decade, **variabilisés** pour servir tous les projets.
 Premier plugin : **decade-front** — Figma de l’agence → audit → Claude Design → maquettes HTML / SCSS / JS ou Next.js.
 
-**Version actuelle : 1.8.8.** Nouveautés et marche à suivre pour un projet déjà démarré : [ONBOARDING.md](ONBOARDING.md), section 1.3 (« Mettre à jour le plugin » et « Quoi de neuf »).
+**Version actuelle : 1.8.9.** Nouveautés et marche à suivre pour un projet déjà démarré : [ONBOARDING.md](ONBOARDING.md), section 1.3 (« Mettre à jour le plugin » et « Quoi de neuf »).
 
 ## Trois niveaux de variables
 | Niveau | Où | Qui le maintient | Exemples |
@@ -183,7 +183,7 @@ Par projet (10 minutes) :
 Mettre à jour :
 1. Installation depuis GitHub : `/plugin marketplace update decade`. Installation depuis un zip : remplacer d’abord le dossier par le nouveau zip, puis la même commande.
 2. Relancer `claude` et vérifier la version dans `/plugin`. La version est montée à chaque livraison (sinon Claude Code garde l’ancienne copie en cache).
-3. Projet déjà démarré : copier `project-template/scripts/loop.ps1` et `loop.sh` dans `scripts/` du projet. Le test des stories s’installe au prochain composant ; la configuration Lighthouse et `scripts/perf-page.mjs` au prochain `/qa` ou à la prochaine page de la boucle.
+3. Projet déjà démarré : copier `project-template/scripts/loop.ps1` et `loop.sh` dans `scripts/` du projet. Le test des stories s’installe au prochain composant ; la configuration Lighthouse (adresses propres au projet dans `performance.routes`), `scripts/perf-page.mjs`, `scripts/serve-static.mjs` et la page Performance du portail au prochain `/qa` ou à la prochaine page de la boucle. Vérifier ensuite `npm run lint` et `npm run perf:page -- <une page>` (ONBOARDING, « Mettre à jour le plugin »).
 
 Boucles : `scripts/loop.sh composants` · `scripts/loop.sh pages` (Windows : `./scripts/loop.ps1 composants`). Stack react ou nextjs : lancer d’abord `npm run storybook` (et `npm run dev` pour Next.js) dans un autre terminal.
 

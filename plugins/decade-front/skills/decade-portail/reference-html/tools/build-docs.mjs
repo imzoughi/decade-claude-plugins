@@ -33,7 +33,10 @@ export async function buildDocs({ dist }) {
   const pagesInfo = site.pages.map(p => { const src = read('src/templates/pages/' + p.file.replace(/\.html$/, '.njk')); return { ...p, doc: (src.match(/\{#([\s\S]*?)#\}/) || [, ''])[1].trim() }; });
   const nav = groups.map(g => ({ group: g, items: components.filter(c => c.group === g) }));
   const cfg = fs.existsSync(path.join(root, 'decade.config.json')) ? JSON.parse(read('decade.config.json')) : {};
-  const perf = { seuils: { scoreMin: 85, lcpMs: 2500, cls: 0.1, tbtMs: 300, ...(cfg.performance || {}) }, pages: fs.existsSync(path.join(root, 'qa/perf.json')) ? JSON.parse(read('qa/perf.json')) : [] };
+  const perf = { seuils: { scoreMin: 85, lcpMs: 2500, cls: 0.1, tbtMs: 300, ...(cfg.performance || {}) }, pages: (fs.existsSync(path.join(root, 'qa/perf.json')) ? JSON.parse(read('qa/perf.json')) : [])
+    // Une ligne par page et par appareil ; une ligne sans « appareil » (ancienne mesure) est une mesure ordinateur. Le mobile d’abord.
+    .map((r) => ({ ...r, appareil: r.appareil || 'ordinateur' }))
+    .sort((a, b) => a.page.localeCompare(b.page) || (a.appareil === 'mobile' ? 0 : 1) - (b.appareil === 'mobile' ? 0 : 1)) };
   const ctx = { perf, tokens, jsModules, core, scssDirs, pagesInfo, nav, groups, components, site, page: { id: 'docs', title: 'Documentation' } };
 
   const render = (tpl, file, extra = {}) => fs.writeFileSync(path.join(out, file), env.render(tpl, { ...ctx, ...extra, current: file }));

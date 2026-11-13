@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Petit serveur local pour mesurer un site statique (Next.js en export statique : dossier out/).
 // Usage : node scripts/serve-static.mjs [dossier=out] [port=3000]
-// Sans dépendance, écoute sur 127.0.0.1 uniquement. Gère le basePath (GitHub Pages) : si un chemin n’existe pas,
+// Sans dépendance, écoute sur 127.0.0.1 uniquement. Compresse le texte en gzip, comme l’hébergement réel (GitHub Pages, Vercel) :
+// sans cela, Lighthouse mesurerait un JavaScript deux fois plus lourd qu’en ligne.
+// Gère le basePath (GitHub Pages) : si un chemin n’existe pas,
 // il retire le premier segment (/mon-projet/_next/… → /_next/…). Utilisé par lighthouserc.cjs, jamais en production.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 
 const root = path.resolve(process.argv[2] || "out");
 const port = Number(process.argv[3] || 3000);
@@ -28,6 +31,12 @@ http.createServer((req, res) => {
   let file = resolve(url);
   if (!file) { const sans = url.replace(/^\/[^/]+/, ""); if (sans && sans !== url) file = resolve(sans); } // basePath : /mon-projet/… → /…
   if (!file) { res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }); return res.end("404"); }
-  res.writeHead(200, { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream" });
+  const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
+  const texte = /^(text\/|application\/(json|xml)|image\/svg)/.test(type);
+  if (texte && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
+    res.writeHead(200, { "content-type": type, "content-encoding": "gzip", vary: "Accept-Encoding" });
+    return fs.createReadStream(file).pipe(zlib.createGzip()).pipe(res);
+  }
+  res.writeHead(200, { "content-type": type });
   fs.createReadStream(file).pipe(res);
 }).listen(port, "127.0.0.1", () => console.log(`serveur statique prêt : http://localhost:${port} (${path.relative(process.cwd(), root) || "."})`));

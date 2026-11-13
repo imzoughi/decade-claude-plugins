@@ -30,5 +30,6 @@ Prends les points « À vérifier » dans la fiche de l’étape (`fiches.md`). 
 
 ## 3. Boucles (étapes 5 et 6)
 Si `workflow/STOP-BOUCLE.md` existe, la dernière boucle s’est arrêtée sur un verdict BLOQUÉ : mets son contenu en ligne « ⚠ Bloqué » et l’action à faire en « À faire maintenant » (le script le supprime au prochain lancement).
+Si `scripts/loop.sh` ne contient pas `STOP-BOUCLE` (scripts de boucle d’avant la 1.8.2), dis-le en « À faire maintenant » : copier `scripts/loop.ps1` et `scripts/loop.sh` depuis `project-template/scripts/` du dépôt du plugin (ONBOARDING, « Mettre à jour le plugin »). Sans eux, la boucle refuse certaines commandes de contrôle et ne s’arrête pas sur un verdict BLOQUÉ.
 Stack react ou nextjs : rappelle de lancer d’abord `npm run storybook` (et `npm run dev` pour Next.js) dans un autre terminal ; sans Storybook, le script de boucle refuse de démarrer.
 Demande « Je lance la boucle ? (oui / non) ». Sur « oui », lance `scripts/loop.sh composants` ou `scripts/loop.sh pages` (Windows : `scripts/loop.ps1 composants` ou `pages`), puis termine par le bloc : terminés, bloqués, prochaine action.

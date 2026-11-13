@@ -20,4 +20,4 @@ tests/                  Playwright + Lighthouse CI
 ```
 
 ## Scripts npm attendus
-`dev`, `build`, `check` (lint + tsc + build), `storybook`, `shots`, `test:ui`, `perf`.
+`dev`, `build`, `check` (lint + tsc + build), `storybook`, `shots`, `test:ui` (sans les stories : `playwright test --grep-invert @stories`), `test:stories`, `perf`, `perf:desktop`, `perf:page`.

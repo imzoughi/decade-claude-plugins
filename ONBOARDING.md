@@ -165,7 +165,7 @@ Puis `/exit`, relance `claude` et tape `/plugin` : **decade-front** doit appara�
 
 #### Mettre à jour le plugin
 
-Version actuelle : **1.8.8** (`/plugin` affiche la version installée).
+Version actuelle : **1.8.9** (`/plugin` affiche la version installée).
 
 
 Quand tu reçois une nouvelle version :
@@ -176,11 +176,15 @@ Quand tu reçois une nouvelle version :
    /plugin marketplace update decade
    ```
 3. `/exit`, relance `claude`, et vérifie la version dans `/plugin`.
-4. **Projet déjà démarré** : copie les nouveaux `scripts/loop.ps1` et `scripts/loop.sh` depuis `project-template/scripts/` du dépôt du plugin vers `scripts/` de ton projet. Le reste se met à jour tout seul : le test des stories au prochain composant ; la configuration Lighthouse et `scripts/perf-page.mjs` au prochain `/decade-front:qa` ou à la prochaine page de la boucle.
+4. **Projet déjà démarré** :
+   - copie les nouveaux `scripts/loop.ps1` et `scripts/loop.sh` depuis `project-template/scripts/` du dépôt du plugin vers `scripts/` de ton projet ;
+   - le reste se met à jour tout seul : le test des stories au prochain composant ; la configuration Lighthouse, `scripts/perf-page.mjs`, `scripts/serve-static.mjs` (Next.js en export statique) et la page Performance du portail au prochain `/decade-front:qa` ou à la prochaine page de la boucle. Si ton projet mesure des pages à une adresse particulière (ex. `/compte/commandes`), ces adresses passent dans `performance.routes` de `decade.config.json` ;
+   - vérifie ensuite : `npm run lint` passe, et `npm run perf:page -- <une page>` mesure la bonne adresse.
+   - Projet réglé en `performance.bloquant: true` et mesuré sur ordinateur avant la 1.8.5 : le mobile est plus exigeant, une page peut passer ROUGE. Regarde `npm run perf` avant de relancer une boucle, et desserre les seuils dans la config si besoin.
 
 > Claude Code garde une copie du plugin en cache, rangée par **numéro de version**. Si le numéro n’a pas changé, il ne relit rien : la version est montée à chaque livraison du plugin. En cas de doute (ou d’erreur « Duplicate hooks file detected »), voir le Dépannage.
 
-#### Quoi de neuf (1.8.2 à 1.8.8)
+#### Quoi de neuf (1.8.2 à 1.8.9)
 
 | Version | Ce qui change pour toi |
 | --- | --- |
@@ -191,6 +195,7 @@ Quand tu reçois une nouvelle version :
 | 1.8.6 | Sous WSL (Ubuntu dans Windows), Lighthouse utilise le Chromium de Playwright au lieu du Chrome de Windows. |
 | 1.8.7 | Sous WSL, plus aucun dossier `C:\Users\…\lighthouse.xxxx` dans le projet. La mesure de performance utilise le port 4100 (Next.js) : plus de conflit avec `npm run dev` (port 3000). |
 | 1.8.8 | La boucle des pages ne mesure plus que la page vérifiée (`npm run perf:page -- <page>`), au lieu de tout le site : nettement plus rapide. Les seuils sont vérifiés sur le passage médian des 3 mesures. |
+| 1.8.9 | Mise à jour des projets déjà démarrés vérifiée sur un vrai projet : adresses propres au projet dans `performance.routes` (plus de page 404 mesurée), `npm run lint` ne bloque plus sur la configuration Lighthouse, serveur de mesure compressé comme l’hébergement réel (le poids du JavaScript n’est plus doublé), colonne « Appareil » aussi dans le portail HTML, `npm run test:ui` ne rejoue plus toutes les stories, plus de faux défaut de contraste pendant un changement de thème. |
 
 #### Le nom des commandes
 

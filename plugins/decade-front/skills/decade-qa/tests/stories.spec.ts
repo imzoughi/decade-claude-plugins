@@ -12,6 +12,9 @@
 // largeur) ; les autres combinaisons (sombre, grande largeur) changent le thème et la largeur sur place, puis
 // rejouent axe et le débordement sans recharger.
 //
+// Étiquette @stories : `npm run test:ui` les exclut (`playwright test --grep-invert @stories`), sinon chaque parcours
+// de page rejouerait toutes les stories.
+//
 // Storybook doit tourner (npm run storybook). Sinon le test échoue tout de suite avec « STORYBOOK INJOIGNABLE » :
 // le contrôleur QA rend alors le verdict BLOQUÉ, jamais VERT.
 import { test as base, expect, type Page } from '@playwright/test';
@@ -63,13 +66,13 @@ const THEMES = ['light', 'dark'];
 const index = storyIndex();
 
 if (!index) {
-  test('STORYBOOK INJOIGNABLE', () => {
+  test('STORYBOOK INJOIGNABLE', { tag: '@stories' }, () => {
     throw new Error(`Storybook ne répond pas sur ${SB}. Lance « npm run storybook » et laisse-le ouvert, puis relance. Verdict : BLOQUÉ.`);
   });
 } else {
   const stories = Object.values(index.entries).filter((e) => e.type === 'story' && !(e.tags ?? []).includes('skip-test'));
   for (const s of stories) {
-    test(`${s.title} › ${s.name}`, async ({ sb }) => {
+    test(`${s.title} › ${s.name}`, { tag: '@stories' }, async ({ sb }) => {
       const problemes = await jouer(sb, s.id);
       expect(problemes, problemes.join('\n')).toEqual([]);
     });
@@ -131,6 +134,9 @@ async function jouer(page: Page, id: string): Promise<string[]> {
     await deborde(page, LARGEURS[0], 'light', problemes);
 
     // 2. Autres combinaisons, sur place : thème (data-theme) et largeur, puis axe et débordement.
+    // Transitions coupées avant de changer de thème : sinon axe peut lire une couleur à mi-transition
+    // (texte et fond gris tous les deux) et signaler un faux défaut de contraste.
+    await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
     for (const largeur of LARGEURS) {
       for (const theme of THEMES) {
         if (largeur === LARGEURS[0] && theme === 'light') continue;

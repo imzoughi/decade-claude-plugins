@@ -1,3 +1,4 @@
+/* eslint-disable */ // Fichier de configuration Node (CommonJS), hors des règles du code du site : ne casse pas `npm run lint`.
 // Lighthouse CI — profil MOBILE (référence : Google classe les sites sur leur version mobile). Seuils lus dans decade.config.json (performance.*).
 // Copié à la racine du projet par /build-front, avec sa variante ordinateur lighthouserc.desktop.cjs (npm run perf:desktop).
 // Outil : @lhci/cli, installé dans les devDependencies du projet (npm run perf = lhci autorun). Rapports gardés en local.
@@ -41,13 +42,19 @@ const nextConfig = ["next.config.ts", "next.config.mjs", "next.config.js"].map((
 const nextExport = stack === "nextjs" && /output\s*:\s*["'`]export["'`]/.test(nextConfig);
 
 // Chemins mesurés : performance.urls s’il est rempli (ex. ["/", "/panier"]), sinon un chemin par page de la config.
-const toPath = (slug) => (stack === "html" ? `/${slug}.html` : `/${slug}`);
+// performance.routes donne le chemin d’une page qui ne vit pas sous /<page> (ex. { "compte-commandes": "/compte/commandes" }).
+const ROUTES = p.routes || {};
+const toPath = (slug) => ROUTES[slug] || (stack === "html" ? `/${slug}.html` : `/${slug}`);
 let paths = Array.isArray(p.urls) && p.urls.length ? p.urls : (cfg.pages || []).map(toPath);
 // Une seule page (boucle des pages) : `npm run perf:page -- <page>` (scripts/perf-page.mjs) remplit DECADE_PERF_PAGES.
 const seules = (process.env.DECADE_PERF_PAGES || "").split(",").map((s) => s.trim()).filter(Boolean);
 if (seules.length) {
   const choisis = paths.filter((u) => seules.some((slug) => u === toPath(slug) || u.replace(/\/$/, "").endsWith("/" + slug)));
   paths = choisis.length ? choisis : seules.map(toPath);
+}
+
+if (nextExport && !fs.existsSync("scripts/serve-static.mjs")) {
+  throw new Error("scripts/serve-static.mjs manque (Next.js en export statique). Copie-le depuis perf/serve-static.mjs du skill decade-qa, puis relance.");
 }
 
 let collect;

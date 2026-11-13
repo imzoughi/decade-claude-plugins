@@ -26,4 +26,4 @@ tests/                  Playwright
 - Server components par défaut ; `"use client"` seulement pour l’interactif (couches, menus, carrousels).
 - Pas de librairie UI tierce sauf décision du BRIEF ; primitives accessibles possibles (Radix) si validé.
 - Images via `next/image`, polices via `next/font`.
-- Scripts npm attendus : `dev`, `build`, `start`, `check` (lint + tsc + build), `storybook`, `shots`, `test:ui`, `perf`.
+- Scripts npm attendus : `dev`, `build`, `start`, `check` (lint + tsc + build), `storybook`, `shots`, `test:ui` (sans les stories : `playwright test --grep-invert @stories`), `test:stories`, `perf`, `perf:desktop`, `perf:page`.
