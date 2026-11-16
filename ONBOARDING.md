@@ -90,7 +90,7 @@ L’état du projet est lu dans les fichiers du dépôt, pas dans la mémoire de
 | # | Prérequis | Pourquoi | Comment l’obtenir | Vérifier |
 | --- | --- | --- | --- | --- |
 | 1 | **Abonnement Claude** (Pro au minimum, Max conseillé) | Claude Code fait tourner les agents ; Claude Design crée le design system | claude.ai ; avec Pro, la limite d’usage peut être atteinte sur un projet complet (deux fois sur le projet de démonstration) | `claude` démarre et tu es connecté |
-| 2 | **Accès à Claude Design** | étape 4 du workflow | sur claude.ai, avec le même compte | Claude Design s’ouvre dans le navigateur |
+| 2 | **Claude Design dans Claude** (design systems activés) | étape 4 du workflow : le design system se crée dans Claude, comme un artifact « Design System ». Le site séparé `claude.ai/design` ferme le **14 décembre 2026** (voir « Claude Design : fin du site séparé ») | même compte Claude. Team : activé par défaut. **Enterprise : désactivé par défaut**, à faire activer par l’administrateur (Artifacts, puis Design systems) | dans Claude, la création d’un design system est proposée |
 | 3 | **Node.js 22** (20.11 au minimum) avec npm | les outils du projet (build, tests, Lighthouse, Playwright) | nodejs.org, version LTS | `node -v` et `npm -v` |
 | 4 | **Git** et un **accès en lecture au dépôt** `imzoughi/decade-claude-plugins` | installation du plugin (dépôt privé) | demander l’accès au dépôt ; Git doit savoir s’identifier sur GitHub | `git clone https://github.com/imzoughi/decade-claude-plugins.git` fonctionne |
 | 5 | **Compte Figma avec un siège Dev ou Full**, sur un plan Professional ou plus | le serveur MCP Figma lit les maquettes ; avec un siège View, Collab ou un plan Starter, Figma limite le MCP à **20 appels par mois**, trop peu pour un audit | demander un siège Dev à l’administrateur Figma | dans Figma, menu du compte : type de siège |
@@ -197,6 +197,24 @@ Quand tu reçois une nouvelle version :
 | 1.8.8 | La boucle des pages ne mesure plus que la page vérifiée (`npm run perf:page -- <page>`), au lieu de tout le site : nettement plus rapide. Les seuils sont vérifiés sur le passage médian des 3 mesures. |
 | 1.8.9 | Mise à jour des projets déjà démarrés vérifiée sur un vrai projet : adresses propres au projet dans `performance.routes` (plus de page 404 mesurée), `npm run lint` ne bloque plus sur la configuration Lighthouse, serveur de mesure compressé comme l’hébergement réel (le poids du JavaScript n’est plus doublé), colonne « Appareil » aussi dans le portail HTML, `npm run test:ui` ne rejoue plus toutes les stories, plus de faux défaut de contraste pendant un changement de thème. |
 
+#### Claude Design : fin du site séparé le 14 décembre 2026
+
+Claude Design vit maintenant **dans Claude** : un design system y est un artifact « Design System », rangé dans la page Artifacts. Le site séparé `claude.ai/design` ferme le **14 décembre 2026** : il passe ensuite en lecture seule, plus aucun projet ne peut y être créé, puis ses originaux sont supprimés.
+
+| Ta situation | À faire avant le 14 décembre |
+| --- | --- |
+| Projet dont `design/ds-export/` est déjà dans le dépôt | rien d’urgent : le projet continue avec ce dossier. Pense seulement à déplacer le design system (ligne suivante) pour pouvoir le retoucher plus tard |
+| Design system ou projet créé sur `claude.ai/design` | le **propriétaire** le déplace dans Claude : bannière ou fenêtre « Move to Claude » sur `claude.ai/design` ; pour les design systems de l’équipe, bouton « Move team design systems » de la page Artifacts. Avant, télécharge une copie : Share → « Project HTML » → « Project archive » → Export (zip) |
+| Organisation Enterprise | l’administrateur active Artifacts et Design systems (désactivés par défaut), sinon rien ne peut être déplacé ni créé |
+
+À savoir :
+- les fichiers et le partage sont déplacés ; **les conversations et les commentaires ne le sont pas** (ils restent sur l’ancien site jusqu’à sa fermeture) ;
+- une fois déplacée, la copie de l’ancien site passe en lecture seule pour tout le monde : les retouches se font ensuite dans Claude ;
+- le connecteur Figma n’est pas autorisé dans un design system : ce n’est pas gênant, le pack de l’étape 3 apporte déjà tout ;
+- dans une organisation qui applique une durée de conservation aux artifacts, un design system que personne n’ouvre pendant cette durée peut être supprimé : ouvre-le de temps en temps, et garde toujours `design/ds-export/` dans le dépôt.
+
+Le plugin suit ce changement en **1.9** : `/pack-design` créera directement le design system dans Claude, et `/import-ds <lien>` récupérera ses fichiers dans `design/ds-export/` sans zip à télécharger. L’aller-retour a déjà été vérifié sur le design system d’Avion (fichiers identiques à l’arrivée). En attendant, l’étape 4 ci-dessous reste valable : elle se fait déjà dans Claude.
+
 #### Le nom des commandes
 
 Les commandes d’un plugin portent le nom du plugin devant : **`/decade-front:build-front`**, **`/decade-front:next-step`**, etc. Selon ton environnement (terminal, extension VS Code, application), le nom court (`/build-front`) peut ne pas être reconnu : utilise toujours le nom complet. Astuce : tape `/decade` et l’autocomplétion propose toutes les commandes.
@@ -243,7 +261,7 @@ Installe les skills **impeccable** et **ui-ux-pro-max** dans Claude Code **et** 
 
 ### 1.6 Vérification rapide
 
-- [ ] Les prérequis 1 à 6 du tableau 1.1 sont réunis (abonnement Claude, Claude Design, Node, accès au dépôt, siège Figma Dev ou Full, accès au fichier de l’agence), et Google Chrome sous Windows et macOS
+- [ ] Les prérequis 1 à 6 du tableau 1.1 sont réunis (abonnement Claude, Claude Design dans Claude, Node, accès au dépôt, siège Figma Dev ou Full, accès au fichier de l’agence), et Google Chrome sous Windows et macOS
 - [ ] `node -v` affiche 20.11 ou plus (22 conseillé). Si une vieille version sort, c’est un autre Node qui passe en premier dans le PATH : corrige-le avant de continuer.
 - [ ] `claude --version` répond
 - [ ] `/plugin` liste **decade-front**, sans erreur, avec la dernière version
@@ -413,6 +431,8 @@ Claude Design n’a pas accès au Figma : le pack lui apporte tout. Si des corre
 | **Validation** | le pilote valide le design system sur son lien |
 | **Durée type** | 1 à 2 jours |
 
+> Claude Design se trouve **dans Claude** (Cowork ou claude.ai), pas sur l’ancien site `claude.ai/design`, qui ferme le 14 décembre 2026 (section 1.3, « Claude Design : fin du site séparé »). Tu ne vois pas la création d’un design system ? Organisation Enterprise : demande à l’administrateur d’activer Artifacts et Design systems.
+
 C’est la seule étape qu’aucun agent ne peut faire : Claude Code ne pilote pas Claude Design. 👤 Le pilote fait passer les fichiers, colle les prompts, vérifie groupe par groupe, puis valide le design system à la fin.
 
 Pas à pas (c’est exactement ce que contient `design/pack/GUIDE-ETAPE-4.md`, à cocher au fur et à mesure) :
@@ -545,7 +565,7 @@ Le serveur de mesure démarre seul (Next.js : port 4100), `npm run dev` peut res
 | **Package** `livraison/<projet>-v<version>.zip` | **html** : le dossier `dist/` complet, qui s’ouvre sans serveur · **react / nextjs** : les sources (sans `node_modules` ni secrets), le build et les commandes de lancement |
 | **`livraison/LIVRAISON.md`** | contenu du package, version du design system, lien public, résultats QA et performance, points ouverts, où brancher les données |
 | **Documentation** (dans le portail) | démarrage, architecture, guide de marque, tokens, fiche de chaque composant (règles, exemple vivant, code), pages, JavaScript / SCSS, journal des versions, performance |
-| **Design system** | le lien Claude Design validé, et la version indiquée dans le portail |
+| **Design system** | le lien du design system dans Claude, validé, et la version indiquée dans le portail |
 
 ### 4.2 Publier
 
@@ -576,7 +596,7 @@ Le designer modifie ou ajoute des composants ? On ne refait pas tout.
 1. `/sync-figma` compare le Figma à la photo prise lors de l’audit. Il classe chaque composant en **nouveau**, **modifié** ou **supprimé**, puis le contrôle avec les **règles d’or**. Verdict : conforme, à corriger par le designer, ou écart à valider par le pilote.
 2. Le pilote **coche** les changements acceptés dans `design/sync/sync-AAAA-MM-JJ.md`. Les retours au designer sont dans `design/sync/retours-designer.md`.
 3. Relance `/sync-figma` : il prépare `design/pack-maj.zip`, qui ne contient que les composants acceptés.
-4. Dans Claude Design, colle les prompts de mise à jour. Le design system passe à une nouvelle version (par exemple 1.3 → 1.4), avec un journal des changements.
+4. Dans le design system, dans Claude, colle les prompts de mise à jour. Le design system passe à une nouvelle version (par exemple 1.3 → 1.4), avec un journal des changements.
 5. Dézippe le nouvel export dans `design/ds-export/`, puis lance `/import-ds`. Seuls les composants changés sont repris, et les pages qui les utilisent sont revérifiées.
 6. `/qa all`, puis `/publish` : nouvelle version du package.
 
@@ -694,6 +714,8 @@ Chaque fin de sous-agent est tracée dans `workflow/logs/agents.jsonl`.
 | « ⛔ Storybook ne répond pas » au lancement de la boucle | Storybook arrêté | `npm run storybook` dans un autre terminal, attendre « Storybook started », relancer la boucle |
 | « ⛔ Boucle arrêtée … BLOQUÉ » | un contrôle n’a pas pu tourner (commande refusée, script manquant) | lire `workflow/STOP-BOUCLE.md`, faire l’action indiquée, relancer la boucle |
 | Next DevTools MCP muet (nextjs) | serveur de développement arrêté, ou Next.js < 16 | `npm run dev` dans un second terminal |
+| Claude ne propose pas de créer un design system | design systems désactivés (Enterprise : désactivés par défaut) | l’administrateur active Artifacts puis Design systems dans les réglages de l’organisation |
+| Le design system est sur `claude.ai/design` | créé sur l’ancien site, qui ferme le 14 décembre 2026 | le propriétaire le déplace : « Move to Claude » (section 1.3, « Claude Design : fin du site séparé ») ; télécharger d’abord une copie zip |
 | Un composant reste décoché après la boucle | 3 tours ROUGE (la boucle est passée au suivant) | lire `workflow/blocages.md`, corriger dans Claude Design si c’est visuel, relancer la boucle |
 | Performance rouge sur une page | image trop lourde, JavaScript trop gros, mise en page instable | demander à Claude « diagnostique la performance de <page> » (Chrome DevTools MCP si activé) |
 | Windows : le script ne se lance pas | politique d’exécution PowerShell | `powershell -ExecutionPolicy Bypass -File scripts/loop.ps1 composants` |
@@ -716,7 +738,7 @@ Chaque fin de sous-agent est tracée dans `workflow/logs/agents.jsonl`.
 
 ### Avant de démarrer
 
-- [ ] Prérequis réunis (section 1.1), dont un siège Figma Dev ou Full
+- [ ] Prérequis réunis (section 1.1), dont un siège Figma Dev ou Full, et la création d’un design system possible dans Claude
 - [ ] Poste installé (section 1) : `/plugin` montre decade-front, `/mcp` montre figma connecté
 - [ ] Dépôt créé et modèle copié (section 2)
 - [ ] Accès au Figma de l’agence, testé avec ton compte (les pages s’affichent)

@@ -3,6 +3,8 @@
 Les **skills**, **sous-agents** et **garde-fous** maison de Decade, **variabilisés** pour servir tous les projets.
 Premier plugin : **decade-front** — Figma de l’agence → audit → Claude Design → maquettes HTML / SCSS / JS ou Next.js.
 
+> **Claude Design passe dans Claude.** Le site séparé `claude.ai/design` ferme le **14 décembre 2026** (lecture seule ensuite). Les design systems se créent désormais dans Claude ; ceux créés sur l’ancien site doivent être déplacés (« Move to Claude ») ou exportés avant cette date. Marche à suivre : ONBOARDING, section 1.3. Le plugin 1.9 adaptera l’étape 4 (`/pack-design` crée le design system dans Claude, `/import-ds <lien>` le récupère sans zip).
+
 **Version actuelle : 1.8.9.** Nouveautés et marche à suivre pour un projet déjà démarré : [ONBOARDING.md](ONBOARDING.md), section 1.3 (« Mettre à jour le plugin » et « Quoi de neuf »).
 
 ## Trois niveaux de variables
@@ -141,7 +143,7 @@ Guide pas à pas pour les équipes : [ONBOARDING.md](ONBOARDING.md).
 | MCP Next DevTools | local, dépendance du projet (`next-devtools-mcp`, version fixée) | erreurs de build et d’hydratation | autorisé |
 | MCP Chrome DevTools | local, dépendance du projet (`chrome-devtools-mcp`, version fixée), désactivé par défaut | traces de performance | confirmation |
 | Claude Code (Anthropic) | en ligne | code, contenus Figma lus, rapports | abonnement |
-| Claude Design | en ligne, manuel | le pack déposé par le pilote | manuel |
+| Claude Design (dans Claude) | en ligne, manuel | le pack déposé par le pilote | manuel |
 | GitHub | en ligne | plugin (dépôt privé), projet (push par le pilote), portail sur Pages | `git push` interdit à Claude |
 | npm | en ligne | dépendances du projet, à l’installation | — |
 
@@ -156,7 +158,7 @@ Guide pas à pas pour les équipes : [ONBOARDING.md](ONBOARDING.md).
 Pas à pas complet (Windows compris) : [ONBOARDING.md](ONBOARDING.md), « Démarrage express » puis sections 1.1 à 1.4.
 
 **Prérequis** (détail : ONBOARDING, section 1.1) :
-- abonnement Claude (Pro au minimum, Max conseillé) avec Claude Code et Claude Design ;
+- abonnement Claude (Pro au minimum, Max conseillé) avec Claude Code et Claude Design **dans Claude** (création d’un design system ; Enterprise : Artifacts et Design systems à activer par l’administrateur). Le site séparé `claude.ai/design` ferme le 14 décembre 2026 : ONBOARDING, section 1.3, « Claude Design : fin du site séparé » ;
 - Node.js 22 (20.11 au minimum), Git, accès en lecture à ce dépôt, Google Chrome (obligatoire sous Windows et macOS ; sous WSL, ou sous Linux sans Chrome, le Chromium de Playwright du projet est utilisé) ;
 - **compte Figma avec un siège Dev ou Full** (plan Professional ou plus ; sinon Figma limite le MCP à 20 appels par mois) et accès au fichier Figma de l’agence ;
 - **serveur MCP Figma branché, une fois par poste**, sous le nom `figma` :
