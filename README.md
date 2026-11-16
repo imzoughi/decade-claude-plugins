@@ -160,7 +160,7 @@ Pas à pas complet (Windows compris) : [ONBOARDING.md](ONBOARDING.md), « Démar
 **Prérequis** (détail : ONBOARDING, section 1.1) :
 - abonnement Claude (Pro au minimum, Max conseillé) avec Claude Code et Claude Design **dans Claude** (création d’un design system ; Enterprise : Artifacts et Design systems à activer par l’administrateur). Le site séparé `claude.ai/design` ferme le 14 décembre 2026 : ONBOARDING, section 1.3, « Claude Design : fin du site séparé » ;
 - Node.js 22 (20.11 au minimum), Git, accès en lecture à ce dépôt, Google Chrome (obligatoire sous Windows et macOS ; sous WSL, ou sous Linux sans Chrome, le Chromium de Playwright du projet est utilisé) ;
-- **compte Figma avec un siège Dev ou Full** (plan Professional ou plus ; sinon Figma limite le MCP à 20 appels par mois) et accès au fichier Figma de l’agence ;
+- **compte Figma avec un siège Dev** (Dev Mode) **ou Full**, attribué par l’administrateur Figma de l’équipe : pas d’abonnement personnel à payer, le siège vient du plan payant de l’équipe (Professional ou plus). Sans ce siège, Figma limite le MCP à 20 appels par mois. Plus l’accès au fichier Figma de l’agence ;
 - **serveur MCP Figma branché, une fois par poste**, sous le nom `figma` :
   ```text
   claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp
