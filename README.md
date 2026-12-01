@@ -1,11 +1,18 @@
 # Decade · plugins Claude Code
 
 Les **skills**, **sous-agents** et **garde-fous** maison de Decade, **variabilisés** pour servir tous les projets.
-Premier plugin : **decade-front** — Figma de l’agence → audit → Claude Design → maquettes HTML / SCSS / JS ou Next.js.
+Deux plugins dans la marketplace `decade` :
+
+| Plugin | Rôle | Version | Documentation |
+| --- | --- | --- | --- |
+| **decade-front** | Figma de l’agence → audit → Claude Design → maquettes HTML / SCSS / JS ou Next.js | 1.8.9 | ce README, [ONBOARDING.md](ONBOARDING.md) |
+| **design-figma** | Équipe d’agents de design e-commerce qui produit le fichier Figma : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype et motion, revue WCAG 2.2 AA, kit design system prêt pour le code | 0.7.0 | [plugins/design-figma/README.md](plugins/design-figma/README.md) |
+
+`design-figma` produit le design en amont ; `decade-front` (ou figma-to-code) l’implémente.
+
+**decade-front, version actuelle : 1.8.9.** Nouveautés et marche à suivre pour un projet déjà démarré : [ONBOARDING.md](ONBOARDING.md), section 1.3 (« Mettre à jour le plugin » et « Quoi de neuf »).
 
 > **Claude Design passe dans Claude.** Le site séparé `claude.ai/design` ferme le **14 décembre 2026** (lecture seule ensuite). Les design systems se créent désormais dans Claude ; ceux créés sur l’ancien site doivent être déplacés (« Move to Claude ») ou exportés avant cette date. Marche à suivre : ONBOARDING, section 1.3. Le plugin 1.9 adaptera l’étape 4 (`/pack-design` crée le design system dans Claude, `/import-ds <lien>` le récupère sans zip).
-
-**Version actuelle : 1.8.9.** Nouveautés et marche à suivre pour un projet déjà démarré : [ONBOARDING.md](ONBOARDING.md), section 1.3 (« Mettre à jour le plugin » et « Quoi de neuf »).
 
 ## Trois niveaux de variables
 | Niveau | Où | Qui le maintient | Exemples |
@@ -171,7 +178,20 @@ Une fois par poste, depuis le dépôt [imzoughi/decade-claude-plugins](https://g
 ```text
 /plugin marketplace add imzoughi/decade-claude-plugins
 /plugin install decade-front@decade
+/plugin install design-figma@decade
 ```
+(`design-figma` est facultatif : à installer sur les postes qui produisent les maquettes.)
+
+**Figma pour design-figma.** Les deux plugins utilisent le même serveur MCP Figma, branché une fois par poste (commande ci-dessus). Mais design-figma **écrit** dans les fichiers, ce qui demande plus que decade-front :
+
+| | decade-front (lit le Figma) | design-figma (écrit dans le Figma) |
+| --- | --- | --- |
+| Siège Figma | Dev ou Full | **Full** (un siège Dev n’écrit que dans ses brouillons) |
+| Offre Figma | Professional ou plus | Professional ou plus |
+| Accès au fichier | lecture | **édition** |
+| Serveur | distant ou local (app desktop) | **distant uniquement** (`https://mcp.figma.com/mcp`) : le serveur local n’a pas l’outil d’écriture |
+
+Test : « Utilise l’outil whoami de Figma » doit afficher un siège **Full**. Pas à pas : [ONBOARDING.md](ONBOARDING.md), section 1.7, et [plugins/design-figma/README.md](plugins/design-figma/README.md).
 Puis `/exit`, relancer `claude`, vérifier `/plugin` (version, aucune erreur). Mise à jour : `/plugin marketplace update decade`.
 Sans accès à GitHub : extraire le zip dans `C:\Users\<toi>\decade-claude-plugins` et utiliser `/plugin marketplace add C:/Users/<toi>/decade-claude-plugins` (ONBOARDING, section 1.3, option B).
 
@@ -194,6 +214,7 @@ Les animations font partie du design system : tokens `motion.*` (durées, courbe
 
 ## Faire évoluer
 - Nouvelle règle d’audit, de stack ou d’UI/UX : modifier le skill, monter `version` dans `plugin.json` et `marketplace.json`.
+- `design-figma` : même règle (version dans `plugins/design-figma/.claude-plugin/plugin.json`, `marketplace.json` et `CHANGELOG.md` du plugin).
 - Nouveau garde-fou : un script dans `hooks/` + une entrée dans `hooks.json`.
 - Nouvelle stack (ex. Vue) : un skill `decade-stack-vue` + la valeur `"stack": "vue"`.
 - Retour d’expérience d’un projet : l’ajouter dans `skills/decade-stack-*/pieges.md`.

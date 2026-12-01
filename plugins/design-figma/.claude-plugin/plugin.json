@@ -1,0 +1,10 @@
+{
+  "name": "design-figma",
+  "version": "0.7.0",
+  "description": "Équipe d'agents de design spécialisée e-commerce (recherche UX, design system, UI, motion, QA) qui produit dans Figma des interfaces professionnelles, accessibles (WCAG 2.2 AA / RGAA), aux 7 breakpoints standard, exportables en retina, prototypées et prêtes pour le plugin figma-to-code.",
+  "author": {
+    "name": "Decade",
+    "email": "mzoughi.i@decade.fr"
+  },
+  "keywords": ["figma", "design", "ecommerce", "prototype", "motion", "design-system", "ux-research", "accessibility", "rgaa", "wcag", "agents"]
+}

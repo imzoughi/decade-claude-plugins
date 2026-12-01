@@ -11,6 +11,7 @@ Guide pas à pas du workflow Decade, de l’installation du poste jusqu’à la 
 > - Le pilote valide à 4 moments : le BRIEF, l’audit, le design system et la recette.
 > - Tu es toujours guidé : chaque commande finit par le bloc **🧭 À toi, pilote**, qui dit quoi faire maintenant et quoi vérifier.
 > - Claude ne pousse jamais sur Git : c’est le pilote qui relit, commit et pousse.
+> - **Tu produis aussi les maquettes dans Figma ?** Plugin `design-figma`, section 1.7 : même serveur Figma, mais un **siège Full** et un accès en **édition** au fichier.
 
 ### Démarrage express (30 minutes, une seule fois par poste)
 
@@ -22,6 +23,7 @@ Guide pas à pas du workflow Decade, de l’installation du poste jusqu’à la 
 | 4 | Brancher Figma | dans un terminal : `claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp`, puis dans `claude` : `/mcp` → **figma** → **Authenticate** | `/mcp` affiche **figma · connected** |
 | 5 | Tester Figma | dans `claude` : « Utilise l’outil whoami de Figma » | ton e-mail et un siège **Dev** ou **Full** s’affichent |
 | 6 | Créer le projet | section 2 (copie du modèle), puis `/decade-front:build-front <lien Figma>` | la liste des pages du Figma s’affiche |
+| 7 | *(facultatif)* Installer design-figma | dans `claude` : `/plugin install design-figma@decade` ; siège Figma **Full** requis (section 1.7) | `/plugin` montre **design-figma** ; `whoami` affiche **Full** |
 
 Ensuite, une seule commande à retenir : `/decade-front:next-step`.
 
@@ -239,7 +241,7 @@ claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp
 
 > **Autres façons de brancher Figma** (déjà prises en charge par le plugin) :
 > - le plugin officiel Figma : `claude plugin install figma@claude-plugins-official`, puis `/plugin` → **Installed** → **figma** → se connecter ;
-> - l’application Figma desktop, en mode développeur, avec le serveur local activé : `claude mcp add --scope user --transport http figma http://127.0.0.1:3845/mcp` (même nom `figma`). L’application doit rester ouverte.
+> - l’application Figma desktop, en mode développeur, avec le serveur local activé : `claude mcp add --scope user --transport http figma http://127.0.0.1:3845/mcp` (même nom `figma`). L’application doit rester ouverte. **Lecture seule** : il ne convient pas au plugin `design-figma`, qui écrit dans les fichiers (section 1.7).
 
 | Problème | Solution |
 | --- | --- |
@@ -269,6 +271,53 @@ Installe les skills **impeccable** et **ui-ux-pro-max** dans Claude Code **et** 
 - [ ] `/mcp` affiche **figma · connected**
 - [ ] « Utilise l’outil whoami de Figma » affiche ton e-mail et un siège **Dev** ou **Full**
 - [ ] Les pages du fichier de l’agence s’affichent quand tu colles son lien (`/decade-front:build-front` le revérifie à l’étape 2.3)
+- [ ] *(design-figma)* `/plugin` liste **design-figma**, et `whoami` affiche un siège **Full** sur une offre Professional ou plus (section 1.7)
+
+### 1.7 Plugin design-figma : produire les maquettes dans Figma (facultatif)
+
+`design-figma` est une équipe d’agents de design e-commerce : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype, revue d’accessibilité, puis un kit design system prêt pour le code. Il **écrit** dans Figma. Guide complet : [`plugins/design-figma/README.md`](plugins/design-figma/README.md) et [`plugins/design-figma/docs/guide-utilisation.md`](plugins/design-figma/docs/guide-utilisation.md).
+
+**1. Installer le plugin**, dans `claude` :
+
+```text
+/plugin marketplace add imzoughi/decade-claude-plugins
+/plugin install design-figma@decade
+```
+
+(La première ligne est inutile si decade-front est déjà installé.) Puis `/exit`, relancer `claude` et vérifier `/plugin`.
+
+**2. Brancher Figma** : c’est le même serveur que pour decade-front (section 1.4). S’il est déjà branché, rien à refaire. Sinon, dans un terminal :
+
+```bash
+claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp
+```
+
+puis dans `claude` : `/mcp` → **figma** → **Authenticate** → **Allow access** dans le navigateur, avec le compte qui a le siège **Full**.
+
+Dans l’app Claude (Cowork), le plugin passe par le connecteur : *Paramètres → Connecteurs → Figma*.
+
+**3. Vérifier le compte Figma** : « Utilise l’outil whoami de Figma ».
+
+| Il faut | Pourquoi |
+| --- | --- |
+| un siège **Full** | seul ce siège écrit dans les fichiers partagés ; un siège Dev n’écrit que dans ses brouillons, View et Collab sont en lecture seule |
+| une offre **Professional** ou plus | Starter n’a pas de siège Full et limite le serveur à 20 appels par mois ; un projet complet en demande plusieurs centaines (Professional : 200 par jour, 10 par minute) |
+| un accès en **édition** au fichier | se faire inviter avec l’e-mail affiché par `whoami`, ou dupliquer le fichier dans son espace |
+| le serveur **distant** | l’outil d’écriture `use_figma` n’existe que sur `https://mcp.figma.com/mcp` |
+
+Conseillé : le plugin officiel Figma (`claude plugin install figma@claude-plugins-official`), qui apporte le guide `figma-use` que les agents lisent avant d’écrire. Sans lui, ils le lisent depuis le serveur Figma.
+
+Recommandé pour le rendu : le skill **taste-skill** (licence MIT), dans un terminal du poste :
+
+```bash
+npx skills add Leonxlnx/taste-skill
+```
+
+Il s’installe sous le nom `design-taste-frontend`. design-figma applique déjà ses règles (fichier `taste-rules.md`) ; le skill installé ajoute ses références détaillées (sections, photos, rédaction, mouvement). **Sécurité** : c’est un skill tiers avec des scripts Node (contrôle de pages HTML dans Chrome, recherche de photos sur Wikimedia Commons et Unsplash) et un hook de fin de session qui lance son contrôle quand un dossier `.taste-skill` existe. Le relire avant installation et à chaque mise à jour ; version relue : `tasteskill` 2.5.1, commit `952435f` (1er décembre 2026).
+
+**4. Lancer** : « Lance l’équipe design pour <ton besoin> ». Le plugin revérifie `whoami` au démarrage et prévient si le siège ou l’offre ne suffit pas.
+
+> Limites relevées le 6 novembre 2026 sur la documentation Figma ([limites d’appels](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/), [FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)) ; Figma peut les modifier. L’écriture dans le canevas est gratuite pendant la bêta et deviendra payante à l’usage.
 
 ---
 
@@ -705,6 +754,8 @@ Chaque fin de sous-agent est tracée dans `workflow/logs/agents.jsonl`.
 | « This Figma file could not be accessed » | ton compte Figma n’a pas accès au fichier, ou lien qui n’est pas un fichier Design | « Utilise l’outil whoami de Figma » pour voir le compte connecté ; demander à l’agence de l’inviter |
 | Figma répond, puis s’arrête en plein audit | limite d’appels Figma atteinte (siège View, Collab ou Starter) | demander un siège Dev ou Full (section 1.1, point 5) |
 | `/build-front` : siège View ou Collab signalé | pas de siège Dev ou Full | demander un siège Dev avant de lancer l’audit |
+| design-figma : écriture refusée dans le fichier | siège Dev, View ou Collab, ou pas d’accès en édition au fichier | siège **Full** et invitation en édition avec l’e-mail de `whoami` (section 1.7) |
+| design-figma : « use_figma introuvable » | serveur local de l’app Figma desktop branché à la place du serveur distant | `claude mcp remove figma`, puis la commande `claude mcp add … https://mcp.figma.com/mcp` (section 1.4) |
 | Lighthouse : « Chrome not found » | Google Chrome absent du poste | Windows, macOS : installer Google Chrome. Linux, WSL : `npx playwright install chromium` puis `sudo npx playwright install-deps chromium`. Puis relancer `npm run perf` |
 | Playwright : « Executable doesn’t exist » | navigateur de test non téléchargé | `npx playwright install chromium` dans le projet |
 | `/build-front` : « Projet déjà démarré » | la config et le BRIEF existent | utiliser `/next-step` |

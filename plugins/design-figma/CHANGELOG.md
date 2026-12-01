@@ -1,0 +1,182 @@
+# Changelog
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en
+[SemVer](https://semver.org/lang/fr/).
+
+## [0.7.0] - 2026-12-01
+
+### Ajouté
+
+- **taste-skill** (Leonxlnx, MIT) comme skill compagnon recommandé : `npx skills add Leonxlnx/taste-skill`.
+  - `figma-design-agent/references/taste-rules.md` : ses règles reformulées pour Figma et en français
+    (nature de l'activité, une section par écran sur les pages Persuader, bords égaux, produit en
+    grand, une image par section, mots et tournures de modèle à bannir, survols et moments), avec un
+    arbitrage explicite face aux standards Decade (accessibilité, Omnibus, galerie de fiche produit).
+  - Lu par les modes system, screens, motion et review ; références du skill installé lues au bon
+    moment ; ses scripts ne sont pas lancés sur Figma (ils servent à l'étape code).
+  - Revue : section « Taste » dans `05-review.md` (P1 si écart flagrant, P2 sinon).
+
+## [0.6.2] - 2026-12-01
+
+Corrections issues du premier passage réel (démo « Lap & Layer », fichier Figma Professional).
+
+### Corrigé
+
+- `lucide.py bundle` : accepte les noms séparés par des espaces (ne gardait que le premier).
+- `export-design-system.js` : les noms par défaut de Figma sont détectés en respectant la casse
+  (« star », « text » ne sont plus pris pour des calques non nommés) ; des calques de même nom sous un
+  même parent (éléments de liste) ne sont plus signalés comme doublons.
+- `audit-handoff.js` et `build-ds-kit.py` : les variables TIMING et EASING (qui n'acceptent pas de scopes)
+  ne sont plus signalées en ALL_SCOPES.
+- `build-ds-kit.py` :
+  - descriptions Figma décodées (`d&#39;achat` → « d'achat ») ;
+  - contrôle des contrastes : seuls « sur `fond` » et « Porte `texte` » sont vérifiés, plus de faux
+    échecs entre deux fonds ;
+  - lint de nommage : `white` / `black` acceptés en primitives, `color/focus/ring` n'est plus pris pour
+    un état mal placé ;
+  - états `Unavailable`, `Expanded`, `Checked` traduits en props et en sélecteurs (`aria-disabled`,
+    `aria-expanded`, `aria-checked`) ;
+  - la description des styles de texte devient leur note d'usage dans le README.
+
+## [0.6.1] - 2026-11-06
+
+### Modifié
+
+- Accès à Figma documenté pour Claude Code (`claude mcp add … figma https://mcp.figma.com/mcp`, puis
+  `/mcp` → Authenticate) et pour Cowork (connecteur), avec le compte requis : siège Full, offre
+  Professional ou plus, accès en édition, serveur distant. README, guide d'utilisation et FAQ.
+- `design-team` : au lancement, `whoami` vérifie aussi l'offre et le siège, et signale le serveur local
+  sans `use_figma`.
+
+## [0.6.0] - 2026-11-06
+
+### Ajouté
+
+- **Convention de nommage Decade** (`figma-design-agent/references/naming-conventions.md`) : tokens
+  `famille/rôle/variante/état`, composants, propriétés, calques d'anatomie, et leur correspondance
+  avec **BEM + ITCSS** (standard Decade), **Tailwind CSS** et **CSS Modules**.
+- `build-ds-kit.py --profile bem-itcss | tailwind | css-modules | css` :
+  - `bem-itcss` : `scss/` en 7 couches ITCSS (`settings` régénéré ; `tools`, `generic`, `elements`,
+    `objects`, `utilities`) et un `_components.<bloc>.scss` BEM par composant, plus `main.scss` ;
+  - `tailwind` : preset et un squelette `cva` (`<comp>.variants.ts`) par composant ;
+  - `css-modules` : un `<Comp>.module.css` par composant (`.root`, parties, `data-*`) ;
+  - les squelettes sont créés une fois et jamais écrasés.
+- `components.json` : `profile`, `anatomy` et `naming` (bloc, éléments, modificateurs BEM, attributs
+  `data-*`, classes de module, variantes cva) par composant.
+- Contrôle du nommage dans `sync-report.md` (« Nommage non conforme ») ; export Figma de l'anatomie
+  (calques nommés, non nommés, en double).
+
+### Modifié
+
+- Brief, tour 7b : la question « Styles » porte sur l'architecture CSS (BEM + ITCSS recommandé,
+  Tailwind, CSS Modules, à définir) et fixe le profil du kit.
+- Mode system : calques internes des composants nommés en kebab-case ; revue et contrat de handoff
+  (point 13) vérifient le nommage et les squelettes du profil.
+
+## [0.5.1] - 2026-11-06
+
+### Modifié
+
+- **Tailwind devient optionnel** : `build-ds-kit.py --targets` (css toujours ; tailwind, scss, dtcg en
+  option ; par défaut `css,dtcg`). Ajout de la sortie Sass `_tokens.scss`.
+- Brief guidé : tour 7b « Technique de style » (variables CSS natives, Tailwind, Sass, à définir), qui
+  fixe les sorties du kit.
+
+## [0.5.0] - 2026-11-06
+
+### Ajouté
+
+- **Kit design system prêt pour le code**, inspiré de Claude Design (une seule source par valeur, une
+  note d'usage par token, des fiches de composants écrites pour celui qui les consomme) :
+  - `export-design-system.js` : export Figma en lecture seule (collections, modes, variables avec
+    leurs alias, scopes et code syntax, types TIMING et EASING, styles, composants et propriétés) ;
+  - `build-ds-kit.py` : `tokens.json` au format Claude Design System, `tokens.css` (thèmes, mode sombre,
+    mouvement réduit), `typography.css`, `tailwind.preset.js` (v3 et v4), `tokens.dtcg.json`,
+    `components.json`, `components/index.d.ts`, fiches composants, `icons.json`, `README.md` d'usage et
+    `sync-report.md` (contrastes vérifiés par thème à partir des notes d'usage). Re-synchronisation
+    sans perte du texte humain ; option `--claude-ds` pour publier un design system navigable sur
+    claude.ai.
+- Audit : taux d'adoption du design system (`designSystemAdoption`) et instances probablement
+  détachées.
+- Contrat de handoff à 14 points (point 13 : kit design system). Revue QA : section design system et
+  kit (P1 si l'adoption est inférieure à 95 %, ou en cas d'instance détachée ou de variable sans code
+  syntax).
+
+## [0.4.0] - 2026-11-06
+
+### Ajouté
+
+- **Skill `design-brief`** : questionnaire guidé de lancement en 7 tours, auquel le pilote répond au
+  nom du client (offre, plateforme, objectifs, acheteurs, périmètre, marque, direction visuelle,
+  images, animation, contenus, fonctionnalités, existant code). Valeurs recommandées, logique de
+  saut, brief express, aperçus des personnalités, récapitulatif et validation.
+- `answers-to-design.md` : traduction de chaque réponse en choix de design (palette, typographie,
+  rayons, densité, grille, tokens `Motion`, UX e-commerce, rédaction).
+- Nouveau modèle de `00-brief.md`, avec les sections préférences, implications pour les agents et
+  points à confirmer avec le client ; `questionnaire-client.md` à envoyer avant l'atelier.
+
+### Modifié
+
+- La phase 0 de `design-team` passe par `design-brief`. Les agents system, screens, motion et la
+  recherche s'appuient sur les sections 4 et 5 du brief.
+
+## [0.3.1] - 2026-11-06
+
+### Ajouté
+
+- `ROADMAP.md` : socle de composants **Base UI** inscrit comme évolution post-v1, à proposer lors du
+  brief pour les projets React, sans changer le process v1.
+
+## [0.3.0] - 2026-11-06
+
+### Ajouté
+
+- **7 breakpoints standard** : Mobile S 320, Mobile M 375, Mobile L 425, Tablet 768, Laptop 1024,
+  Laptop L 1440, 4K 2560. Mobile M et Laptop L servent de références ; Mobile S, Mobile L et 4K sont
+  dérivés. Référence `breakpoints-retina.md`, avec la correspondance Tailwind.
+- **Retina** : exports @1x, @2x et @3x, PNG @2x pour chaque écran, contrôle de la résolution des
+  sources. L'audit ajoute `lowResImages`, `rasterWithoutRetina`, `screensWithoutExport`,
+  `missingBreakpoints` et `wrongBreakpointWidth`.
+- **Mode motion** (Motion & Interaction Designer) : composants interactifs, prototype navigable,
+  animations par images clés (API motion de Figma), variante en mouvement réduit, fiche
+  `03b-motion.md`. Référence `motion-prototyping.md`.
+- **Référentiel e-commerce Decade**, appliqué par défaut (`ecommerce-playbook.md`) : écrans types,
+  composants, états, règles UX, règles légales (Omnibus, CNIL, bouton de commande, EAA), contraintes
+  de plateforme.
+- Contrat de handoff passé à 13 points (prototype et motion ; retina). Revue QA : contrôles du motion
+  et du e-commerce.
+
+## [0.2.0] - 2026-11-06
+
+### Ajouté
+
+- **Icônes Lucide par défaut** (licence ISC ; les icônes issues de Feather sont aussi sous MIT) :
+  - `scripts/lucide.py` : recherche par tags, récupération depuis npm `lucide-static`, lots JSON,
+    mention de licence, correspondance avec lucide-react ;
+  - `scripts/import-lucide.js` : création des composants `icon/<nom>` dans Figma (24×24, trait de 2,
+    couleur liée à `color/icon/default`, export SVG).
+- Standards (§F), contrat de handoff (point 6), modèle de handoff, intégration figma-to-code, FAQ et
+  crédits mis à jour pour Lucide.
+
+## [0.1.0] - 2026-11-06
+
+### Ajouté
+
+- Skill `design-team` : orchestrateur (Lead design), pipeline en 6 phases, checkpoints, modes Direct et
+  Auto, contrat de handoff en 12 points, modèles (brief, état partagé, handoff, prompt des sous-agents).
+- Skill `ux-research-agent` : personas, parcours, benchmark sourcé, inventaire écrans × états ×
+  composants, exigences d'accessibilité par écran.
+- Skill `figma-design-agent` : modes system (directions visuelles, variables OKLCH avec code syntax,
+  styles, composants avec tous leurs états), screens (3 breakpoints, états, annotations
+  d'accessibilité) et review (critique sur 40, audit WCAG 2.2 / RGAA, gravités P0 à P3).
+- Skill `design-review` : audit autonome d'un fichier Figma existant.
+- Références : standards de qualité (A à J), accessibilité, grille de revue.
+- Scripts : `palette.py` (gammes OKLCH, neutres teintés, contrastes WCAG) et `audit-handoff.js` (audit
+  structurel Figma en lecture seule).
+- Documentation : README, guide d'utilisation, architecture, intégration figma-to-code, FAQ, crédits.
+
+### Limites connues
+
+- `audit-handoff.js` est testé sur une maquette simulée. Il reste à le valider sur un vrai fichier
+  Figma lors du premier projet.
+- Les instances détachées ne sont pas détectées automatiquement.

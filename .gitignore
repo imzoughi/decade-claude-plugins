@@ -3,3 +3,6 @@ node_modules/
 Thumbs.db
 *.zip
 *.log
+*.plugin
+__pycache__/
+*.pyc
