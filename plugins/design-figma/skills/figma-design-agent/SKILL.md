@@ -8,7 +8,7 @@ description: >
   produit dans Figma des tokens, des composants, des écrans aux 7 breakpoints standard, des exports
   retina et un prototype animé, accessibles (WCAG 2.2 AA / RGAA) et prêts pour figma-to-code.
 metadata:
-  version: "0.6.2"
+  version: "0.7.0"
 ---
 
 # Figma Design Agent
@@ -39,12 +39,13 @@ Double objectif : une interface **de niveau professionnel** (et non l'esthétiqu
 | `scripts/lucide.py` | system, screens | recherche et récupération des icônes Lucide (npm `lucide-static`), mention de licence |
 | `scripts/import-lucide.js` | system | création des composants `icon/<nom>` dans Figma à passer à `use_figma` |
 | `references/naming-conventions.md` | system, screens, review | convention de nommage Decade : tokens `famille/rôle/variante/état`, composants, propriétés, calques d'anatomie, correspondance BEM + ITCSS, Tailwind et CSS Modules |
+| `references/taste-rules.md` | system, screens, motion, review | règles « taste » (d'après taste-skill, MIT) : nature de l'activité, une section par écran, produit en grand, rédaction sans tics de modèle, survols et moments, arbitrage avec les standards Decade |
 | `references/design-system-kit.md` | system, review | kit design system pour le code : principes inspirés de Claude Design, fichiers, génération, publication claude.ai, usage par figma-to-code |
 | `scripts/export-design-system.js` | system | export en lecture seule des variables, styles et composants, à passer à `use_figma` |
 | `scripts/build-ds-kit.py` | system, Lead | génère tokens.json, tokens.css, typography.css, DTCG, components.json, index.d.ts, fiches composants et rapport ; selon le profil (`--profile`), squelettes BEM + ITCSS, Tailwind (preset et cva) ou CSS Modules ; contrôle du nommage |
 
-Lire `quality-standards.md`, `accessibility.md` et `naming-conventions.md` **avant** la première
-écriture dans Figma.
+Lire `quality-standards.md`, `accessibility.md`, `naming-conventions.md` et `taste-rules.md` **avant**
+la première écriture dans Figma.
 
 ## Prérequis communs
 
@@ -61,7 +62,9 @@ Lire `quality-standards.md`, `accessibility.md` et `naming-conventions.md` **ava
 5. **Skills optionnels**, s'ils sont présents :
    - `ui-ux-pro-max` (générateur `--design-system` avec le type de produit) : son résultat est une
      proposition à adapter, jamais à recopier ;
-   - `impeccable` ou `frontend-design` : critique et audit, en mode review.
+   - `impeccable` ou `frontend-design` : critique et audit, en mode review ;
+   - `design-taste-frontend` (taste-skill) : lire ses références au moment indiqué dans
+     `references/taste-rules.md` §6, sans lancer ses scripts (ils contrôlent du HTML, pas Figma).
 
 ## Mode system : Design System Architect
 

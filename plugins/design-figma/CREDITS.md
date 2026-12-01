@@ -7,6 +7,7 @@ projets ci-dessous. Aucun fichier de ces projets n'est redistribué ici.
 |---|---|---|---|
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | nextlevelbuilder | MIT | Style déterminé par le type de produit et le secteur, anti-patterns par secteur, règles classées par priorité (accessibilité, interactions tactiles, formulaires, navigation, animation, graphiques), checklist avant livraison |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Paul Bakaus | Apache 2.0 | Marqueurs d'une interface « générée par IA », couleur en OKLCH et neutres teintés, principes de typographie, d'espace et de mouvement, critique notée et audit classé de P0 à P3, test « IA générique » |
+| [taste-skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx | MIT | Nature de l'activité qui décide des effets, une section par écran, bords égaux, produit en grand et une image par section, tics de rédaction des modèles, survols et « moments ». Reformulé dans `taste-rules.md` (relu : `tasteskill` 2.5.1, commit `952435f`, 1er décembre 2026). Le skill lui-même s'installe à part (`npx skills add Leonxlnx/taste-skill`) |
 | [frontend-design](https://github.com/anthropics/claude-plugins-official) | Anthropic | voir le dépôt | À l'origine d'Impeccable ; recommandé côté code |
 
 ## Icônes

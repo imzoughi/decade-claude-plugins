@@ -3,16 +3,16 @@
 Les **skills**, **sous-agents** et **garde-fous** maison de Decade, **variabilisés** pour servir tous les projets.
 Deux plugins dans la marketplace `decade` :
 
-> **Claude Design passe dans Claude.** Le site séparé `claude.ai/design` ferme le **14 décembre 2026** (lecture seule ensuite). Les design systems se créent désormais dans Claude ; ceux créés sur l’ancien site doivent être déplacés (« Move to Claude ») ou exportés avant cette date. Marche à suivre : ONBOARDING, section 1.3. Le plugin 1.9 adaptera l’étape 4 (`/pack-design` crée le design system dans Claude, `/import-ds <lien>` le récupère sans zip).
-
 | Plugin | Rôle | Version | Documentation |
 | --- | --- | --- | --- |
 | **decade-front** | Figma de l’agence → audit → Claude Design → maquettes HTML / SCSS / JS ou Next.js | 1.8.9 | ce README, [ONBOARDING.md](ONBOARDING.md) |
-| **design-figma** | Équipe d’agents de design e-commerce qui produit le fichier Figma : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype et motion, revue WCAG 2.2 AA, kit design system prêt pour le code | 0.6.2 | [plugins/design-figma/README.md](plugins/design-figma/README.md) |
+| **design-figma** | Équipe d’agents de design e-commerce qui produit le fichier Figma : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype et motion, revue WCAG 2.2 AA, kit design system prêt pour le code | 0.7.0 | [plugins/design-figma/README.md](plugins/design-figma/README.md) |
 
 `design-figma` produit le design en amont ; `decade-front` (ou figma-to-code) l’implémente.
 
 **decade-front, version actuelle : 1.8.9.** Nouveautés et marche à suivre pour un projet déjà démarré : [ONBOARDING.md](ONBOARDING.md), section 1.3 (« Mettre à jour le plugin » et « Quoi de neuf »).
+
+> **Claude Design passe dans Claude.** Le site séparé `claude.ai/design` ferme le **14 décembre 2026** (lecture seule ensuite). Les design systems se créent désormais dans Claude ; ceux créés sur l’ancien site doivent être déplacés (« Move to Claude ») ou exportés avant cette date. Marche à suivre : ONBOARDING, section 1.3. Le plugin 1.9 adaptera l’étape 4 (`/pack-design` crée le design system dans Claude, `/import-ds <lien>` le récupère sans zip).
 
 ## Trois niveaux de variables
 | Niveau | Où | Qui le maintient | Exemples |

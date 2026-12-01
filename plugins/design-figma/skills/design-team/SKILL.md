@@ -7,7 +7,7 @@ description: >
   motion et prototype, QA) qui livre un fichier Figma professionnel, accessible (WCAG 2.2 AA / RGAA),
   décliné aux 7 breakpoints standard, exportable en retina, prototypé et prêt à coder.
 metadata:
-  version: "0.6.2"
+  version: "0.7.0"
 ---
 
 # Équipe design : orchestrateur (Lead design)
@@ -48,6 +48,9 @@ Utiliser le nom tel qu'il apparaît dans la liste des skills disponibles.
 - **Design (Anthropic)** : `user-research`, `research-synthesis`, `design-critique`,
   `accessibility-review`, `ux-copy`.
 - **`ui-ux-pro-max`** pour le design system, et **`impeccable`** ou **`frontend-design`** pour la revue.
+- **`design-taste-frontend`** (taste-skill, `npx skills add Leonxlnx/taste-skill`) pour le rendu : ses
+  règles sont adaptées dans `figma-design-agent/references/taste-rules.md`, toujours appliqué ; ses
+  références sont lues en plus s'il est installé.
 - **`figma-to-code`** pour l'étape finale.
 
 ## Prérequis

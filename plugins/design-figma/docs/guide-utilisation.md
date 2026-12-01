@@ -17,6 +17,8 @@ pour figma-to-code.
   **édition** au fichier visé. Avec Starter, ou un siège View, Collab ou Dev, le plugin ne peut pas
   écrire dans le fichier, ou s'arrête vite (20 appels par mois). Détail : README, « Accès à Figma ».
 - [ ] *(Recommandé)* Les plugins **Figma**, **Design** (Anthropic) et **figma-to-code** sont installés.
+- [ ] *(Recommandé)* Le skill **taste-skill** est installé (`npx skills add Leonxlnx/taste-skill`) pour un
+  rendu plus exigeant ; ses règles s'appliquent de toute façon (`taste-rules.md`).
 - [ ] *(Conseillé)* Un **dossier de votre ordinateur** est connecté, pour y retrouver les fichiers de
   travail.
 

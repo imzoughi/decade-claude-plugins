@@ -307,6 +307,14 @@ Dans l’app Claude (Cowork), le plugin passe par le connecteur : *Paramètres �
 
 Conseillé : le plugin officiel Figma (`claude plugin install figma@claude-plugins-official`), qui apporte le guide `figma-use` que les agents lisent avant d’écrire. Sans lui, ils le lisent depuis le serveur Figma.
 
+Recommandé pour le rendu : le skill **taste-skill** (licence MIT), dans un terminal du poste :
+
+```bash
+npx skills add Leonxlnx/taste-skill
+```
+
+Il s’installe sous le nom `design-taste-frontend`. design-figma applique déjà ses règles (fichier `taste-rules.md`) ; le skill installé ajoute ses références détaillées (sections, photos, rédaction, mouvement). **Sécurité** : c’est un skill tiers avec des scripts Node (contrôle de pages HTML dans Chrome, recherche de photos sur Wikimedia Commons et Unsplash) et un hook de fin de session qui lance son contrôle quand un dossier `.taste-skill` existe. Le relire avant installation et à chaque mise à jour ; version relue : `tasteskill` 2.5.1, commit `952435f` (1er décembre 2026).
+
 **4. Lancer** : « Lance l’équipe design pour <ton besoin> ». Le plugin revérifie `whoami` au démarrage et prévient si le siège ou l’offre ne suffit pas.
 
 > Limites relevées le 6 novembre 2026 sur la documentation Figma ([limites d’appels](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/), [FAQ](https://help.figma.com/hc/en-us/articles/39252411778583-Figma-MCP-server-FAQs)) ; Figma peut les modifier. L’écriture dans le canevas est gratuite pendant la bêta et deviendra payante à l’usage.

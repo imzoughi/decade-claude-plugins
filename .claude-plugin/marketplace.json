@@ -19,7 +19,7 @@
       "name": "design-figma",
       "source": "./plugins/design-figma",
       "description": "Équipe d'agents de design e-commerce : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype et motion, revue WCAG 2.2 AA, kit design system (BEM + ITCSS, Tailwind ou CSS Modules) prêt pour le code",
-      "version": "0.6.2",
+      "version": "0.7.0",
       "category": "design"
     }
   ]

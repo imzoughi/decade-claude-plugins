@@ -120,6 +120,7 @@ Chaque variable a un scope précis et une code syntax WEB `var(--…)`.
 | Connecteur Figma (MCP officiel) | **obligatoire** | `whoami`, `create_new_file`, `create_session`, `use_figma`, `get_metadata`, `get_screenshot`, `get_variable_defs`, `get_libraries`, `search_design_system`, `export_video` (contrôle des animations), `generate_image` (payant, sur accord) |
 | Plugin Figma | recommandé | guides `figma-use`, `figma-generate-library`, `figma-generate-design`, `figma-create-new-file`. À défaut, lus comme ressources MCP |
 | Plugin Design (Anthropic) | recommandé | `research-synthesis`, `design-critique`, `accessibility-review`, `ux-copy` |
+| `design-taste-frontend` (taste-skill) | optionnel, recommandé | références « taste » : sections, photos, rédaction, mouvement ; règles adaptées dans `taste-rules.md` |
 | `ui-ux-pro-max`, `impeccable` | optionnels | générateur de design system par secteur ; références de critique et d'audit |
 | Python 3 | fourni par l'environnement | `palette.py` et `lucide.py` (bibliothèque standard uniquement) |
 | npm (accès au registre) | recommandé | téléchargement de `lucide-static`. À défaut, plugin Figma « Lucide Icons » |

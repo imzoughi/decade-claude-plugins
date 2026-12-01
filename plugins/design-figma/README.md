@@ -7,7 +7,7 @@ Vous décrivez un besoin, par exemple « une landing page pour notre offre B2B �
 recherche UX, le design system, les écrans et un contrôle qualité indépendant. Elle livre un fichier
 Figma structuré pour que le plugin **figma-to-code** l'implémente sans approximation.
 
-Version 0.6.2, par Decade, agence spécialiste du e-commerce.
+Version 0.7.0, par Decade, agence spécialiste du e-commerce.
 
 ---
 
@@ -83,9 +83,21 @@ connecteur Figma de votre compte.
      les agents lisent ces guides directement depuis le connecteur ;
    - plugin **Design** d'Anthropic (synthèse de recherche, critique, revue d'accessibilité, UX writing) ;
    - plugin **figma-to-code** (Decade) pour l'étape suivante.
-4. **Optionnel** : les skills open source **ui-ux-pro-max** et **impeccable**. Ils sont utilisés
+4. **Optionnel, recommandé pour le rendu** : le skill open source **taste-skill** (MIT), qui donne aux
+   agents un niveau d'exigence « site de marque » (une section par écran, produit en grand, rédaction
+   sans tics de modèle). Dans Claude Code :
+
+   ```text
+   npx skills add Leonxlnx/taste-skill
+   ```
+
+   Ses règles sont déjà adaptées dans le plugin (`taste-rules.md`) ; le skill installé ajoute ses
+   références détaillées. Il contient des scripts (vérification de pages HTML dans Chrome, recherche de
+   photos libres) et un hook de fin de session : le relire avant installation, noter la version
+   installée (relue : `tasteskill` 2.5.1, commit `952435f`).
+5. **Optionnel** : les skills open source **ui-ux-pro-max** et **impeccable**. Ils sont utilisés
    automatiquement s'ils sont installés.
-5. **Conseillé** : connecter un dossier de votre ordinateur. Les fichiers de travail (brief, recherche,
+6. **Conseillé** : connecter un dossier de votre ordinateur. Les fichiers de travail (brief, recherche,
    revue, handoff) y sont enregistrés dans `design-team/<projet>/`.
 
 ### Accès à Figma

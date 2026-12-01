@@ -100,6 +100,12 @@ Une adoption inférieure à 95 %, une instance détachée ou une variable sans c
 Un nom non conforme est un **P2**, et un **P1** s'il casse la correspondance avec le code (collision,
 calque de composant non nommé qui devient un élément deviné).
 
+## 8b. Taste
+
+Suivre la checklist §8 de `taste-rules.md` (et `copy-tells.md` du skill `design-taste-frontend` s'il est
+installé). Ajouter une section « Taste » à `05-review.md`. Un écart flagrant (page « template », mots
+bannis en série, effets sur une boutique) est un **P1** ; un écart isolé, un **P2**.
+
 ## 9. Contrat de handoff
 
 Vérifier les 14 points de `handoff-contract.md` (chemin transmis par le Lead), avec les résultats de

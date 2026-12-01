@@ -3,6 +3,19 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en
 [SemVer](https://semver.org/lang/fr/).
 
+## [0.7.0] - 2026-12-01
+
+### Ajouté
+
+- **taste-skill** (Leonxlnx, MIT) comme skill compagnon recommandé : `npx skills add Leonxlnx/taste-skill`.
+  - `figma-design-agent/references/taste-rules.md` : ses règles reformulées pour Figma et en français
+    (nature de l'activité, une section par écran sur les pages Persuader, bords égaux, produit en
+    grand, une image par section, mots et tournures de modèle à bannir, survols et moments), avec un
+    arbitrage explicite face aux standards Decade (accessibilité, Omnibus, galerie de fiche produit).
+  - Lu par les modes system, screens, motion et review ; références du skill installé lues au bon
+    moment ; ses scripts ne sont pas lancés sur Figma (ils servent à l'étape code).
+  - Revue : section « Taste » dans `05-review.md` (P1 si écart flagrant, P2 sinon).
+
 ## [0.6.2] - 2026-12-01
 
 Corrections issues du premier passage réel (démo « Lap & Layer », fichier Figma Professional).

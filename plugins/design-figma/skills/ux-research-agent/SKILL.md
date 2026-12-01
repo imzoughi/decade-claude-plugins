@@ -7,7 +7,7 @@ description: >
   benchmark, architecture d'information, inventaire écrans × états × composants et exigences
   d'accessibilité.
 metadata:
-  version: "0.6.2"
+  version: "0.7.0"
 ---
 
 # UX Researcher

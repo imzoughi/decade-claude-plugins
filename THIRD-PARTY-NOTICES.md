@@ -69,6 +69,7 @@ Relevé le : 6 novembre 2026. Détail et liens : [`plugins/design-figma/CREDITS.
 | UI/UX Pro Max | MIT | inspiré, reformulé : règles de style par type de produit (`quality-standards.md`) ; rien n’est copié |
 | Lucide (icônes) | ISC, et MIT pour les icônes issues de Feather | **non redistribué** : `scripts/lucide.py` télécharge le paquet npm `lucide-static` à la demande ; la mention de licence accompagne les icônes livrées (page Handoff, `lucide.py license`) |
 | class-variance-authority | Apache-2.0 | non distribué : importé par le code du projet si le profil Tailwind est choisi (squelettes `*.variants.ts`) |
+| taste-skill (Leonxlnx) · https://github.com/Leonxlnx/taste-skill | MIT | inspiré, reformulé en français : `skills/figma-design-agent/references/taste-rules.md` ; rien n’est copié. Le skill (`design-taste-frontend`) s’installe à part par le pilote (`npx skills add Leonxlnx/taste-skill`), version relue 2.5.1, commit `952435f` |
 | Base UI (`@base-ui/react`) | MIT | non utilisé en v1 ; évolution prévue (`ROADMAP.md` du plugin) |
 
 Normes et conventions citées, non reproduites : WCAG 2.2 (W3C), RGAA 4.1.2, European Accessibility Act, heuristiques de Nielsen, BEM, ITCSS (Harry Roberts), format W3C Design Tokens (DTCG).

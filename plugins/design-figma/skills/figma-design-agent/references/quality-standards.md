@@ -20,6 +20,9 @@ est toujours prioritaire.
 
 ## B. Marqueurs d'une interface générée par IA (à proscrire)
 
+Compléter avec `taste-rules.md` (nature de l'activité, une section par écran, produit en grand,
+tics de rédaction).
+
 - Inter, Roboto, Arial, Open Sans ou la police système **par défaut**. Inter est la police par défaut de
   Figma ; elle reste acceptable si la charte l'impose.
 - Dégradés violet→bleu, cyan sur fond sombre, néons sur fond noir, « glow » décoratif.
