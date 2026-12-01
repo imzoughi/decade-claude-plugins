@@ -12,7 +12,7 @@ Usage :
       Cherche par nom et par tags (en anglais : cart, user, search…).
   python3 lucide.py svg <nom>
       Affiche le SVG nettoyé, prêt pour figma.createNodeFromSvg().
-  python3 lucide.py bundle <nom1,nom2,...> [--out icons.json]
+  python3 lucide.py bundle <nom1,nom2,... | nom1 nom2 ...> [--out icons.json]
       Produit un JSON {nom: svg} à coller dans le code passé à use_figma.
       Signale les noms inconnus et les icônes dérivées de Feather (licence MIT en plus de l'ISC).
   python3 lucide.py license
@@ -154,7 +154,13 @@ def main(argv):
         return 0
 
     if cmd == "bundle":
-        names = [n.strip() for n in args[0].split(",") if n.strip()]
+        # Noms séparés par des virgules et/ou des espaces : « heart,x » ou « heart x ».
+        raw = []
+        for a in args:
+            if a.startswith("--"):
+                break
+            raw.append(a)
+        names = [n.strip() for a in raw for n in a.split(",") if n.strip()]
         feather = feather_names(d)
         out, missing = {}, []
         for n in names:

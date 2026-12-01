@@ -7,7 +7,7 @@ description: >
   motion et prototype, QA) qui livre un fichier Figma professionnel, accessible (WCAG 2.2 AA / RGAA),
   décliné aux 7 breakpoints standard, exportable en retina, prototypé et prêt à coder.
 metadata:
-  version: "0.6.1"
+  version: "0.6.2"
 ---
 
 # Équipe design : orchestrateur (Lead design)

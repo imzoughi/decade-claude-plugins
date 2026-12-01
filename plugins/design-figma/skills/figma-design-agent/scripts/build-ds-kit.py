@@ -172,7 +172,7 @@ def build(export, args, previous):
             n = f"{n}-{len([k for k in used if k.startswith(n)]) + 1}"
         used[n] = v["name"]
         names[v["id"]] = n
-        if "ALL_SCOPES" in (v.get("scopes") or []):
+        if "ALL_SCOPES" in (v.get("scopes") or []) and v.get("type") not in ("TIMING", "EASING"):
             report["allScopes"].append(v["name"])
 
     # Thèmes : modes de la (ou des) collection(s) de couleurs sémantiques (plus d'un mode)
@@ -333,7 +333,8 @@ def build(export, args, previous):
         sname = slug(s["name"])
         groups.setdefault(group, {"name": group, "family": fam_key, "styles": []})["styles"].append(
             {"name": sname, "fontSize": px(s["fontSize"]), "lineHeight": lh_v, "fontWeight": weight,
-             "letterSpacing": ls_v, **({"fontStyle": "italic"} if italic else {}), "figma": s["name"]})
+             "letterSpacing": ls_v, **({"fontStyle": "italic"} if italic else {}), "figma": s["name"],
+             **({"usage": s["description"]} if s.get("description") else {})})
         typo_css.append(
             f".ds-text-{sname} {{\n  font-family: var(--{font_vars.get(fam_key, 'font-' + fam_key)});\n"
             f"  font-size: {px(s['fontSize'])};\n  line-height: {lh_v};\n  font-weight: {weight};\n"
@@ -375,9 +376,25 @@ def build(export, args, previous):
                 return lit(x[1:-1], th, depth + 1)
             return x
         for t in fams["color"]:
-            grounds = re.findall(r"`([A-Za-z0-9_.-]+)`", t.get("usage", ""))
-            is_text = any(k in t["name"] for k in ("text", "ink", "on-", "fg", "foreground", "content"))
+            usage = t.get("usage", "")
+            # « … sur `fond` » : ce token est posé sur ce fond. « Porte `token` » : ce token est un fond
+            # qui porte un texte ou une icône. Les fonds entre eux (bg, surface, subtle, survol…) ne sont pas vérifiés.
+            is_ground = bool(re.search(r"(-bg-|-surface-|subtle|-overlay-|-selected$|-hover$|-pressed$|-scrim$)", t["name"]))
+            grounds = [] if is_ground else re.findall(r"(?:sur|on)\s+`([A-Za-z0-9_.-]+)`", usage)
+            carried = re.findall(r"(?:[Pp]orte|[Cc]arries)\s+`([A-Za-z0-9_.-]+)`", usage)
+            is_text = any(k in t["name"] for k in ("text", "ink", "on-", "fg", "foreground", "content", "link", "price", "feedback", "stock", "accent"))
             need = 4.5 if is_text else 3.0
+            for fg in carried:
+                if fg in color_vals and fg != t["name"]:
+                    for th in [x["id"] for x in themes]:
+                        a, b = lit(fg, th), lit(t["name"], th)
+                        if a and b and len(b) <= 7:
+                            try:
+                                r = palette.contrast(a, b)
+                            except Exception:
+                                continue
+                            if r < 4.5:
+                                report["contrast"].append(f"{fg} sur {t['name']} ({th}) : {r:.2f}:1 < 4.5:1")
             for g in grounds:
                 if g not in color_vals or g == t["name"]:
                     continue
@@ -526,6 +543,9 @@ STATE_PROPS = {"disabled": ("disabled", "boolean", "État désactivé (attribut 
                "readonly": ("readOnly", "boolean", "Lecture seule (distinct de disabled)."),
                "read-only": ("readOnly", "boolean", "Lecture seule (distinct de disabled)."),
                "selected": ("selected", "boolean", "Sélectionné (aria-selected / aria-pressed)."),
+               "unavailable": ("unavailable", "boolean", "Option indisponible : non sélectionnable, annoncée (aria-disabled), pas seulement par la couleur."),
+               "expanded": ("expanded", "boolean", "Déplié (aria-expanded sur le déclencheur)."),
+               "checked": ("checked", "boolean", "Coché (aria-checked)."),
                "checked": ("checked", "boolean", "Coché."),
                "open": ("open", "boolean", "Ouvert (aria-expanded)."),
                "filled": (None, None, None)}
@@ -535,7 +555,7 @@ CSS_STATES = {"default": "", "hover": ":hover", "focus": ":focus-visible", "pres
 def component_naming(comp, c):
     """Noms de code d'un composant pour les trois profils (convention Decade)."""
     block = "c-" + slug(re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", comp))
-    generic = re.compile(r"^(Frame|Group|Rectangle|Ellipse|Vector|Text|Line|Polygon|Star|Image|Auto layout)( \d+)?$", re.I)
+    generic = re.compile(r"^(Frame|Group|Rectangle|Ellipse|Vector|Text|Line|Polygon|Star|Image|Auto layout)( \d+)?$")
     elements = [slug(a) for a in c.get("anatomy", []) if not re.match(r"^icon[/ -]", a, re.I) and not generic.match(a)]
     elements = list(dict.fromkeys(e for e in elements if e))
     modifiers, data_attrs, cva = [], [], {}
@@ -575,6 +595,9 @@ STATE_SELECTORS = {
     "open": ("&.is-open", ".root[data-state=\"open\"]", "data-[state=open]:"),
     "read-only": ("&.is-readonly,\n  &[readonly]", ".root[readonly]", "read-only:"),
     "filled": ("&.is-filled", ".root[data-filled]", "data-[filled]:"),
+    "unavailable": ("&.is-unavailable,\n  &[aria-disabled=\"true\"]", ".root[aria-disabled=\"true\"]", "aria-disabled:"),
+    "expanded": ("&.is-expanded,\n  &[aria-expanded=\"true\"]", ".root[aria-expanded=\"true\"]", "aria-expanded:"),
+    "checked": ("&.is-checked,\n  &[aria-checked=\"true\"]", ".root[aria-checked=\"true\"]", "aria-checked:"),
 }
 
 
@@ -733,8 +756,8 @@ def lint_names(export):
         bad = [x for x in segs if not SEG.match(x)]
         if bad:
             issues.append(f"`{nm}` : majuscules, espaces ou caractères interdits ({', '.join(bad)})")
-        if primitive:
-            if not (len(segs) == 2 and (segs[1].isdigit() or segs[1] in ("white", "black"))):
+        if primitive or (len(segs) == 1 and segs[0] in ("white", "black", "transparent")):
+            if not ((len(segs) == 2 and segs[1].isdigit()) or (len(segs) == 1 and segs[0] in ("white", "black", "transparent"))):
                 issues.append(f"`{nm}` : primitive attendue en teinte/palier (ex. brand/500)")
             continue
         fam = segs[0]
@@ -749,7 +772,7 @@ def lint_names(export):
                 issues.append(f"`{nm}` : nom de teinte au niveau sémantique (nommer le rôle)")
             elif role not in COLOR_ROLES:
                 issues.append(f"`{nm}` : rôle « {segs[1]} » inconnu (attendu : {', '.join(sorted(COLOR_ROLES))}, ou on-<rôle>)")
-        st_pos = [i for i, x in enumerate(segs) if x in STATES]
+        st_pos = [i for i, x in enumerate(segs) if x in STATES and i >= 2]
         if st_pos and st_pos[-1] != len(segs) - 1:
             issues.append(f"`{nm}` : l'état doit être le dernier niveau")
     for c in export.get("components", []):
@@ -883,7 +906,7 @@ def write_readme(out, tokens):
         "## Couleur", "",
         *[f"- `{t['name']}` : {t['usage'] or 'TODO : où et sur quel fond (citer le fond entre backticks).'}" for t in sem[:40]],
         "", "## Typographie", "",
-        *[f"- `{s['name']}` : TODO usage." for g in tokens["type"]["groups"] for s in g["styles"]],
+        *[f"- `{s['name']}` : {s.get('usage') or 'TODO usage.'}" for g in tokens["type"]["groups"] for s in g["styles"]],
         "", "## Espace, rayons, élévation", "",
         *[f"- `{t['name']}` ({t['value']}) : {t['usage'] or 'TODO'}" for fam in ("spacing", "radius", "shadow") for t in tokens.get(fam, {}).get("tokens", [])],
         "", "## Mouvement", "",
@@ -961,6 +984,15 @@ def main():
                     help="dossier où préparer project/ pour un artefact Design System claude.ai (optionnel)")
     args = ap.parse_args()
     export = json.load(open(args.export, encoding="utf-8"))
+    # Figma renvoie les descriptions échappées en HTML (« d&#39;achat ») : on les décode.
+    import html as _html
+    def _unescape(o):
+        if isinstance(o, dict):
+            return {k: (_html.unescape(v) if k == "description" and isinstance(v, str) else _unescape(v)) for k, v in o.items()}
+        if isinstance(o, list):
+            return [_unescape(x) for x in o]
+        return o
+    export = _unescape(export)
     out = args.out or os.path.dirname(os.path.abspath(args.export))
     os.makedirs(out, exist_ok=True)
     tp = os.path.join(out, "tokens.json")

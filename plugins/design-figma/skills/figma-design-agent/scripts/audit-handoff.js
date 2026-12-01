@@ -170,7 +170,8 @@ for (const v of vars) {
   const node = { id: v.id, name: v.name };
   if (!v.codeSyntax || !v.codeSyntax.WEB) add("variablesWithoutCodeSyntax", node);
   else if (!/^var\(--/.test(v.codeSyntax.WEB)) add("codeSyntaxWithoutVarWrapper", node, { web: v.codeSyntax.WEB });
-  if (v.scopes && v.scopes.includes("ALL_SCOPES")) add("variablesAllScopes", node);
+  // Les variables TIMING et EASING (mouvement) n'acceptent pas de scopes : Figma renvoie ALL_SCOPES.
+  if (v.scopes && v.scopes.includes("ALL_SCOPES") && v.resolvedType !== "TIMING" && v.resolvedType !== "EASING") add("variablesAllScopes", node);
 }
 
 // Frames de premier niveau : 7 breakpoints par écran, largeurs, états, export PNG @2x.

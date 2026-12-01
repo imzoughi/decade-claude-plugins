@@ -8,7 +8,7 @@ Deux plugins dans la marketplace `decade` :
 | Plugin | Rôle | Version | Documentation |
 | --- | --- | --- | --- |
 | **decade-front** | Figma de l’agence → audit → Claude Design → maquettes HTML / SCSS / JS ou Next.js | 1.8.9 | ce README, [ONBOARDING.md](ONBOARDING.md) |
-| **design-figma** | Équipe d’agents de design e-commerce qui produit le fichier Figma : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype et motion, revue WCAG 2.2 AA, kit design system prêt pour le code | 0.6.1 | [plugins/design-figma/README.md](plugins/design-figma/README.md) |
+| **design-figma** | Équipe d’agents de design e-commerce qui produit le fichier Figma : brief guidé, recherche UX, design system, écrans aux 7 breakpoints, prototype et motion, revue WCAG 2.2 AA, kit design system prêt pour le code | 0.6.2 | [plugins/design-figma/README.md](plugins/design-figma/README.md) |
 
 `design-figma` produit le design en amont ; `decade-front` (ou figma-to-code) l’implémente.
 

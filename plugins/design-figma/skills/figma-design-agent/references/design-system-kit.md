@@ -84,6 +84,7 @@ Pour que ce contrat soit propre, nommer les propriétés Figma comme les futures
    python3 scripts/build-ds-kit.py <projet>/design-system/figma-export.json --title "<Client>" --file-url "<URL Figma>" --profile <profil>
    ```
 
+   Passer toujours `--title "<Client>"` : l'API Figma renvoie « Document » comme nom de fichier.
    Le `<profil>` vient du brief (« Technique de style », section 5) : `bem-itcss` (standard Decade),
    `tailwind`, `css-modules` ou `css`. `--targets` ajoute des sorties ponctuelles (`scss`, `tailwind`,
    `cssmodules`, `itcss`). Les variables CSS sont toujours produites : elles suffisent à elles seules.

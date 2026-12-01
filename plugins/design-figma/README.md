@@ -7,7 +7,7 @@ Vous décrivez un besoin, par exemple « une landing page pour notre offre B2B �
 recherche UX, le design system, les écrans et un contrôle qualité indépendant. Elle livre un fichier
 Figma structuré pour que le plugin **figma-to-code** l'implémente sans approximation.
 
-Version 0.6.1, par Decade, agence spécialiste du e-commerce.
+Version 0.6.2, par Decade, agence spécialiste du e-commerce.
 
 ---
 

@@ -3,6 +3,28 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en
 [SemVer](https://semver.org/lang/fr/).
 
+## [0.6.2] - 2026-12-01
+
+Corrections issues du premier passage réel (démo « Lap & Layer », fichier Figma Professional).
+
+### Corrigé
+
+- `lucide.py bundle` : accepte les noms séparés par des espaces (ne gardait que le premier).
+- `export-design-system.js` : les noms par défaut de Figma sont détectés en respectant la casse
+  (« star », « text » ne sont plus pris pour des calques non nommés) ; des calques de même nom sous un
+  même parent (éléments de liste) ne sont plus signalés comme doublons.
+- `audit-handoff.js` et `build-ds-kit.py` : les variables TIMING et EASING (qui n'acceptent pas de scopes)
+  ne sont plus signalées en ALL_SCOPES.
+- `build-ds-kit.py` :
+  - descriptions Figma décodées (`d&#39;achat` → « d'achat ») ;
+  - contrôle des contrastes : seuls « sur `fond` » et « Porte `texte` » sont vérifiés, plus de faux
+    échecs entre deux fonds ;
+  - lint de nommage : `white` / `black` acceptés en primitives, `color/focus/ring` n'est plus pris pour
+    un état mal placé ;
+  - états `Unavailable`, `Expanded`, `Checked` traduits en props et en sélecteurs (`aria-disabled`,
+    `aria-expanded`, `aria-checked`) ;
+  - la description des styles de texte devient leur note d'usage dans le README.
+
 ## [0.6.1] - 2026-11-06
 
 ### Modifié

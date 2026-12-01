@@ -8,7 +8,7 @@ description: >
   produit dans Figma des tokens, des composants, des écrans aux 7 breakpoints standard, des exports
   retina et un prototype animé, accessibles (WCAG 2.2 AA / RGAA) et prêts pour figma-to-code.
 metadata:
-  version: "0.6.1"
+  version: "0.6.2"
 ---
 
 # Figma Design Agent
@@ -98,7 +98,8 @@ Lire `quality-standards.md`, `accessibility.md` et `naming-conventions.md` **ava
        `color-action-primary` et `color-on-action-primary`).
 
      Les durées de la collection `Motion` sont des variables **TIMING**, ses courbes des variables
-     **EASING** (voir `figma-use`, variable-patterns).
+     **EASING** (voir `figma-use`, variable-patterns). Figma refuse les scopes sur ces deux types : ne
+     pas les définir (les scripts du plugin n'en tiennent pas compte).
    - Styles de texte (`Display`, `Heading/H1…H4`, `Body/L|M|S`, `Label`, `Caption`) et styles d'effet
      (`Elevation/sm|md|lg`, `Focus/ring`).
    - **Icônes Lucide** (§F des standards) : construire la liste des icônes nécessaires à partir de

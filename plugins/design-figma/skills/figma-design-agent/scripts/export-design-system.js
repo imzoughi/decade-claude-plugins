@@ -133,14 +133,17 @@ if (CONFIG.include.components) {
       }
       // Anatomie : calques nommés de la variante par défaut (3 niveaux), qui deviennent éléments BEM,
       // classes de CSS Modules ou parties (slots) Tailwind.
-      const anatomy = [], unnamed = [], dup = [];
-      const DEFAULT = /^(Frame|Group|Rectangle|Ellipse|Vector|Text|Line|Polygon|Star|Image|Auto layout)( \d+)?$/i;
+      // Noms par défaut de Figma, avec majuscule (« Frame 12 ») : sensible à la casse, pour ne pas
+      // confondre un calque nommé « star » ou « text » avec un calque par défaut.
+      const anatomy = [], unnamed = [], dup = [], parentOf = {};
+      const DEFAULT = /^(Frame|Group|Rectangle|Ellipse|Vector|Text|Line|Polygon|Star|Image|Auto layout)( \d+)?$/;
       const walk = (node, depth) => {
         if (!("children" in node) || depth > 3) return;
         for (const ch of node.children) {
           if (DEFAULT.test(ch.name)) { if (depth <= 2) unnamed.push(ch.name); }
-          else if (anatomy.includes(ch.name)) dup.push(ch.name);
-          else anatomy.push(ch.name);
+          // Même nom sous le même parent = éléments répétés d'une liste (nav-item…) : ce n'est pas un doublon.
+          else if (anatomy.includes(ch.name)) { if (parentOf[ch.name] !== node.id) dup.push(ch.name); }
+          else { anatomy.push(ch.name); parentOf[ch.name] = node.id; }
           if (ch.type !== "INSTANCE") walk(ch, depth + 1);
         }
       };
