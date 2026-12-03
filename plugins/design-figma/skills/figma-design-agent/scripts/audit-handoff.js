@@ -10,7 +10,8 @@
 // et repère les instances probablement détachées.
 
 const CONFIG = {
-  pageName: "Screens",   // page à auditer
+  pageName: "Écrans",    // page à auditer (structure native : sections par parcours)
+  legacyPageNames: ["Screens"],
   sampleSize: 15,        // nombre d'exemples renvoyés par catégorie
   minTarget: 24,         // WCAG 2.5.8
   touchTarget: 44,       // recommandation pour le tactile (frames dont le nom contient "Mobile")
@@ -23,10 +24,12 @@ const CONFIG = {
   checkImageResolution: true,
 };
 
-const page = figma.root.children.find((p) => p.name === CONFIG.pageName);
+const page = figma.root.children.find((p) => p.name === CONFIG.pageName)
+  || figma.root.children.find((p) => CONFIG.legacyPageNames.includes(p.name));
 if (!page) {
   return { error: `Page "${CONFIG.pageName}" introuvable`, pages: figma.root.children.map((p) => p.name) };
 }
+await page.loadAsync();
 await figma.setCurrentPageAsync(page);
 
 const DEFAULT_NAME = /^(Frame|Group|Rectangle|Ellipse|Vector|Text|Line|Polygon|Star|Image|Section|Component|Instance)( \d+)?$/;

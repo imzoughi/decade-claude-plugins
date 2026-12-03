@@ -76,11 +76,21 @@ Règles d'écriture :
 
 | Page | Contenu |
 |---|---|
-| `Cover` | nom du projet, version, statut |
-| `Foundations` | spécimens des couleurs, de la typographie, des espacements et du mouvement |
-| `Components` | composants et variantes (propriété `State`) |
-| `Screens` | `<Écran> / Mobile S | Mobile M | Mobile L | Tablet | Laptop | Laptop L | 4K`, `<Écran> / States / <breakpoint> / …`, frames `a11y-annotations-*` si besoin ; points de départ des prototypes |
-| `Handoff` | résumé de `04-handoff.md` |
+| `Couverture` | cadre 1920 × 960 : logo, projet, version, statut ; vignette du fichier |
+| `---` | séparateur natif |
+| `Directions` | 2 ou 3 pistes graphiques (facultative) |
+| `Fondations` | spécimens des couleurs, de la typographie, des espacements et du mouvement |
+| `Composants · <Famille>` | une page par famille ; chaque composant seul dans une section à son nom (propriété `State`) |
+| `Icônes` | section « Icônes » : composants `icon/<nom-lucide>` |
+| `---` | séparateur natif |
+| `Écrans` | une section `<Lettre> · <Parcours>` par parcours : `<Écran> / Mobile S | Mobile M | Mobile L | Tablet | Laptop | Laptop L | 4K`, `<Écran> / States / <breakpoint> / …`, frames `a11y-annotations-*` si besoin ; points de départ des prototypes |
+| `Motifs` | assemblages réutilisables (facultative) |
+| `---` | séparateur natif |
+| `Prototype`, `Handoff`, `_Assets` | notes de prototype ; résumé de `04-handoff.md` ; visuels sources |
+
+Navigation 100 % native (panneau Pages, sections repliables, panneau Assets), sans calque de navigation à
+liens. Norme détaillée : `skills/figma-design-agent/references/file-structure.md` ; contrôle :
+`scripts/audit-structure.js`.
 
 Collections de variables :
 

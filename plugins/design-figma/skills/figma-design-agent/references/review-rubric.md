@@ -6,7 +6,8 @@ Juger sans complaisance un travail que l'on n'a pas conçu. Travailler en lectur
 
 1. `get_screenshot` des deux références (Mobile M et Laptop L), de leurs états, puis des 5 autres
    breakpoints, en vérifiant en particulier Mobile S (reflow) et 4K (conteneur maximal).
-2. `get_metadata` de la page `Screens` et de la page `Components`.
+2. `get_metadata` de la page `Écrans` et des pages `Composants · <Famille>`, puis
+   `scripts/audit-structure.js` (structure native du fichier, `file-structure.md`).
 3. `get_variable_defs` sur le frame Laptop L.
 4. `use_figma` avec `scripts/audit-handoff.js`, en lecture seule et après avoir chargé `figma-use`.
 5. `python3 scripts/palette.py check <paires.json>` sur toutes les paires texte/fond et non-texte
@@ -95,8 +96,13 @@ Vérifier :
   `*.variants.ts`) ;
 - **notes d'usage** : présentes sur chaque token sémantique ;
 - **documentation** : `README.md` et fiches composants sans TODO.
+- **structure du fichier** : `scripts/audit-structure.js` renvoie `ok: true` (ordre des pages et
+  séparateurs, une page par famille, une section par composant, écrans en sections par parcours,
+  aucun calque de navigation à liens ; `file-structure.md`).
 
 Une adoption inférieure à 95 %, une instance détachée ou une variable sans code syntax est un **P1**.
+Un écart de structure du fichier est un **P2** (un composant hors de sa page de famille, un écran hors
+section, un calque de navigation à liens).
 Un nom non conforme est un **P2**, et un **P1** s'il casse la correspondance avec le code (collision,
 calque de composant non nommé qui devient un élément deviné).
 
@@ -108,7 +114,7 @@ bannis en série, effets sur une boutique) est un **P1** ; un écart isolé, un 
 
 ## 9. Contrat de handoff
 
-Vérifier les 14 points de `handoff-contract.md` (chemin transmis par le Lead), avec les résultats de
+Vérifier les 15 points de `handoff-contract.md` (chemin transmis par le Lead), avec les résultats de
 `audit-handoff.js` : 7 breakpoints, exports retina, résolution des images.
 
 ## Gravité

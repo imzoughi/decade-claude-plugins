@@ -86,7 +86,7 @@ Même composant pour les trois profils : **Product Card**, avec `Variant=Default
 | Préfixe | Rôle | Couche ITCSS |
 |---|---|---|
 | `o-` | objet de mise en page, sans décor | Objects |
-| `c-` | composant de l'interface | Components |
+| `c-` | composant de l'interface | pages `Composants · <Famille>` |
 | `u-` | utilitaire à une seule responsabilité | Utilities |
 | `is-` / `has-` | état temporaire | ajouté au bloc |
 | `js-` | accroche JavaScript, jamais stylée | — |

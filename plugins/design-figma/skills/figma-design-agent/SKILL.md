@@ -8,7 +8,7 @@ description: >
   produit dans Figma des tokens, des composants, des écrans aux 7 breakpoints standard, des exports
   retina et un prototype animé, accessibles (WCAG 2.2 AA / RGAA) et prêts pour figma-to-code.
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Figma Design Agent
@@ -36,6 +36,8 @@ Double objectif : une interface **de niveau professionnel** (et non l'esthétiqu
 | `references/review-rubric.md` | review | notation sur 40, gravités P0 à P3, format de `05-review.md` |
 | `scripts/palette.py` | system, review | gammes OKLCH, neutres teintés, contrastes WCAG |
 | `scripts/audit-handoff.js` | screens, review | audit structurel en lecture seule à passer à `use_figma` |
+| `references/file-structure.md` | tous | **norme** de structure et de navigation native du fichier : ordre des pages et séparateurs, une page par famille de composants, une section par composant, écrans en sections par parcours, couverture, aucun calque de navigation à liens |
+| `scripts/audit-structure.js` | system, screens, review | contrôle en lecture seule de cette structure (`ok: true` attendu) |
 | `scripts/lucide.py` | system, screens | recherche et récupération des icônes Lucide (npm `lucide-static`), mention de licence |
 | `scripts/import-lucide.js` | system | création des composants `icon/<nom>` dans Figma à passer à `use_figma` |
 | `references/naming-conventions.md` | system, screens, review | convention de nommage Decade : tokens `famille/rôle/variante/état`, composants, propriétés, calques d'anatomie, correspondance BEM + ITCSS, Tailwind et CSS Modules |
@@ -87,7 +89,10 @@ la première écriture dans Figma.
 3. **Contrastes avant construction** : `python3 scripts/palette.py check <paires.json>`. Couvrir le
    texte, les éléments non textuels et le mode sombre. Corriger la palette jusqu'au niveau AA.
 4. **Construction** (ordre imposé, voir `figma-generate-library`) :
-   - Pages : `Cover`, `Foundations`, `Components`, `Screens`, `Handoff`.
+   - **Structure native du fichier** (norme, `references/file-structure.md`) : `Couverture`, séparateur,
+     `Directions`, `Fondations`, une page `Composants · <Famille>` par famille, `Icônes`, séparateur,
+     `Écrans`, `Motifs`, séparateur, `Prototype`, `Handoff`, `_Assets`. Chaque composant est seul dans
+     une section à son nom, sur la page de sa famille. Aucun calque de navigation à liens.
    - Collections : `Primitives` (scopes `[]`), `Color` (mode Light, plus Dark si demandé), `Spacing`,
      `Radius`, `Typography`, `Motion`. Chaque variable a :
      - un nom conforme à `naming-conventions.md` (`famille/rôle/variante/état`, en anglais et en
@@ -114,20 +119,30 @@ la première écriture dans Figma.
 
      Si npm est indisponible, utiliser le plugin Figma officiel « Lucide Icons », ou demander à
      l'utilisateur d'importer les icônes, puis renommer les composants en `icon/<nom>`. Reporter la
-     mention de `python3 scripts/lucide.py license` sur la page `Handoff`.
+     mention de `python3 scripts/lucide.py license` sur la page `Handoff`. Les icônes vont sur la page
+     `Icônes` (le script crée la page et sa section si besoin).
    - Composants de l'inventaire v1 seulement, dans l'ordre des dépendances. Pour chacun :
      - auto-layout, variables liées, tous les états du §G ;
      - icônes en composants exportés en SVG, permutées par INSTANCE_SWAP ;
      - 30 variantes au maximum ;
      - cibles conformes au §Utilisable ;
-     - une `description` qui précise l'usage et les points d'accessibilité ;
+     - une `description` qui précise l'usage et les points d'accessibilité. Figma renvoie les
+       descriptions échappées en HTML (`d&#39;achat`) : ne jamais faire `description += …`, toujours
+       réécrire le texte complet ;
+     - pour une carte à image (ProductCard) : cadre `media` en auto-layout avec `lockAspectRatio()`
+       et image en FILL dans les deux sens, pour que chaque instance garde le ratio à toute largeur
+       (la position d'un calque dans une instance ne peut pas être surchargée) ;
+     - avant `figma.combineAsVariants`, se placer sur la page de la famille
+       (`setCurrentPageAsync`), sinon Figma refuse le regroupement ; puis ranger le jeu dans une
+       section à son nom (`file-structure.md` §2) ;
      - des propriétés nommées comme les futures props (`Variant`, `Size`, `State`, `Label`, `Icon`),
        avec des options en mots simples (`Primary`, `M`, `Disabled`) ;
      - des **calques internes nommés en kebab-case** (`label`, `icon`, `price`, `price-reference`),
        uniques dans le composant, sans `Frame N` : c'est l'anatomie qui devient les éléments BEM, les
        classes de module ou les slots Tailwind.
 5. **Validation** : vérifier les comptes, les liaisons et les styles appliqués, puis faire une capture
-   de la page `Components` et corriger.
+   de chaque page `Composants · <Famille>`, lancer `scripts/audit-structure.js` (`ok: true` attendu)
+   et corriger.
 6. **Kit design system** (`references/design-system-kit.md`) :
    - exporter avec `scripts/export-design-system.js`, puis générer avec `scripts/build-ds-kit.py` dans
      `design-team/<projet>/design-system/`, avec le profil fixé par le brief (`--profile bem-itcss`, standard Decade, ou
@@ -151,7 +166,8 @@ la première écriture dans Figma.
    d'accessibilité, puis lire `references/breakpoints-retina.md`. Ne créer **aucun** style local. Si un
    composant manque, le demander au Lead.
 2. **Construction** (suivre `figma-generate-design`, section par section) :
-   1. Sur la page `Screens`, prévoir les 7 frames de chaque écran : `<Écran> / Mobile S` (320),
+   1. Sur la page `Écrans`, dans la section du parcours (`<Lettre> · <Parcours>`, voir
+      `file-structure.md` §3), prévoir les 7 frames de chaque écran : `<Écran> / Mobile S` (320),
       `Mobile M` (375), `Mobile L` (425), `Tablet` (768), `Laptop` (1024), `Laptop L` (1440) et `4K`
       (2560). Si le projet définit ses propres breakpoints, utiliser ceux du projet.
    2. Construire d'abord la **référence de l'appareil dominant** (Mobile M ou Laptop L), puis l'autre
@@ -184,6 +200,7 @@ la première écriture dans Figma.
    - captures des 7 frames de chaque écran : Mobile S sert de test de reflow à 320 px, et le 4K
      contrôle le conteneur maximal ;
    - `scripts/audit-handoff.js` passé à `use_figma` : breakpoints, exports retina, résolution des images ;
+   - `scripts/audit-structure.js` passé à `use_figma` : écrans rangés dans la section de leur parcours ;
    - correction, puis une seule nouvelle capture.
 4. **Livrable `03-ui-screens.md`** :
    - par écran : les 7 breakpoints, avec node ID et lien (`https://www.figma.com/design/<fileKey>/?node-id=<id>`,
@@ -215,7 +232,8 @@ d'un autre agent. Suivre `references/motion-prototyping.md` :
 ## Mode review : Design QA
 
 Suivre `references/review-rubric.md`. Travailler en lecture seule, à partir des captures, de
-`get_metadata`, de `get_variable_defs`, de `scripts/audit-handoff.js` et de `scripts/palette.py`.
+`get_metadata`, de `get_variable_defs`, de `scripts/audit-handoff.js`, de `scripts/audit-structure.js`
+et de `scripts/palette.py`.
 Vérifier le contrat de handoff à partir du chemin transmis par le Lead (`handoff-contract.md` du skill
 `design-team`). Vérifier aussi le kit design system : `sync-report.md` sans élément « À corriger » ni
 « Nommage non conforme » (`naming-conventions.md` §4),

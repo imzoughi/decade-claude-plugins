@@ -3,6 +3,54 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en
 [SemVer](https://semver.org/lang/fr/).
 
+## [0.8.0] - 2026-12-03
+
+Norme de structure et de navigation **native** des fichiers Figma, issue de la refonte Intersport.
+
+### Ajouté
+
+- `figma-design-agent/references/file-structure.md` : la norme. Pages dans l'ordre `Couverture`,
+  séparateur, `Directions`, `Fondations`, une page `Composants · <Famille>` par famille, `Icônes`,
+  séparateur, `Écrans`, `Motifs`, séparateur, `Prototype`, `Handoff`, `_Assets` ; chaque composant seul
+  dans une section à son nom ; écrans dans une section `<Lettre> · <Parcours>` ; couverture 1920 × 960
+  en vignette ; aucun calque de navigation à liens (sommaire, barres, index). Extraits de code pour
+  ranger composants et écrans dans leurs sections.
+- `scripts/audit-structure.js` : contrôle en lecture seule de cette structure (`ok: true` attendu),
+  validé sur le fichier Intersport.
+- Contrat de handoff : point 15 « Structure native du fichier ». Grille de revue : écart de structure
+  = P2.
+
+### Modifié
+
+- `import-lucide.js` : icônes sur la page `Icônes`, dans une section « Icônes » (page créée si besoin ;
+  ancienne page `Components` encore reconnue).
+- `export-design-system.js` : lit toutes les pages `Composants · <Famille>` et `Icônes` (charge chaque
+  page), ajoute le champ `family` à chaque composant, signale un composant hors section ; ancienne page
+  `Components` encore reconnue.
+- `audit-handoff.js` : audite la page `Écrans` (ancienne page `Screens` encore reconnue).
+- `figma-design-agent`, `design-team`, `review-rubric.md`, `handoff-contract.md`, `design-state.md`,
+  `architecture.md`, `guide-utilisation.md` : anciens noms de pages (`Cover`, `Foundations`,
+  `Components`, `Screens`) remplacés par la structure native.
+
+## [0.7.1] - 2026-12-01
+
+Leçons de la page d'accueil de la démo Lap & Layer (première page Persuader construite avec les règles taste).
+
+### Ajouté
+
+- `taste-rules.md` §2 « Dans Figma » : hero à hauteur d'écran, sections desktop en auto-layout avec
+  `minHeight`, vide comblé en agrandissant les images, contrôle sur capture aux 7 breakpoints, un style
+  par breakpoint pour le moment typographique.
+- `figma-design-agent` : cadre d'image des cartes en `lockAspectRatio()` (ratio tenu dans les instances) ;
+  `combineAsVariants` seulement depuis la page des composants.
+- `figma-design-agent` : Figma renvoie les descriptions échappées en HTML ; ne jamais faire
+  `description += …`, réécrire le texte complet.
+
+### Corrigé
+
+- `export-design-system.js` : un calque répété sous des parents de même nom (lignes d'un tableau) n'est
+  plus signalé comme doublon.
+
 ## [0.7.0] - 2026-12-01
 
 ### Ajouté

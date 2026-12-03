@@ -17,7 +17,9 @@
 - fileKey :
 - URL :
 - sessionId :
-- Pages : Cover / Foundations / Components / Screens / Handoff
+- Pages (structure native, `file-structure.md`) : Couverture / --- / Directions / Fondations /
+  Composants · <Famille>… / Icônes / --- / Écrans (sections par parcours) / Motifs / --- / Prototype /
+  Handoff / _Assets
 
 ## Phases
 

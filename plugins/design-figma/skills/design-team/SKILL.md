@@ -7,7 +7,7 @@ description: >
   motion et prototype, QA) qui livre un fichier Figma professionnel, accessible (WCAG 2.2 AA / RGAA),
   décliné aux 7 breakpoints standard, exportable en retina, prototypé et prêt à coder.
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Équipe design : orchestrateur (Lead design)
@@ -124,7 +124,7 @@ Lancer le Design System Architect (mode system), en deux temps :
 2. **Construction et kit** : relancer l'agent avec la direction retenue. Il construit le design system
    dans Figma, puis génère le **kit design system** (`design-system/` : tokens CSS, preset Tailwind,
    types des composants, fiches, rapport). En mode Direct, montrer ensuite la
-   capture de la page Components et la table des contrastes.
+   capture des pages Composants · <Famille> et la table des contrastes.
 
 ### Phase 3 : Écrans UI
 
@@ -198,7 +198,7 @@ les node IDs. Le QA ne corrige jamais lui-même. Ensuite, relancer un QA ciblé 
 
 ## Ressources
 
-- `references/handoff-contract.md` : les 14 points exigés avant toute livraison.
+- `references/handoff-contract.md` : les 15 points exigés avant toute livraison.
 - `references/ecommerce-playbook.md` : le référentiel e-commerce Decade, appliqué par défaut.
 - `templates/design-state.md`, `templates/04-handoff.md` : modèles des fichiers partagés. Le brief
   (`00-brief.md`) est produit par le skill `design-brief`.

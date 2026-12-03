@@ -8,7 +8,7 @@ description: >
   (offre, plateforme, cible, périmètre, marque, direction visuelle, contenus, fonctionnalités) et
   produit un brief exploitable par l'équipe d'agents.
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Brief design guidé
