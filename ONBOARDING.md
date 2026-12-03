@@ -167,7 +167,7 @@ Puis `/exit`, relance `claude` et tape `/plugin` : **decade-front** doit appara�
 
 #### Mettre à jour le plugin
 
-Version actuelle : **1.8.9** (`/plugin` affiche la version installée).
+Version actuelle : **1.8.10** (`/plugin` affiche la version installée).
 
 
 Quand tu reçois une nouvelle version :
@@ -186,7 +186,7 @@ Quand tu reçois une nouvelle version :
 
 > Claude Code garde une copie du plugin en cache, rangée par **numéro de version**. Si le numéro n’a pas changé, il ne relit rien : la version est montée à chaque livraison du plugin. En cas de doute (ou d’erreur « Duplicate hooks file detected »), voir le Dépannage.
 
-#### Quoi de neuf (1.8.2 à 1.8.9)
+#### Quoi de neuf (1.8.2 à 1.8.10)
 
 | Version | Ce qui change pour toi |
 | --- | --- |
@@ -198,6 +198,7 @@ Quand tu reçois une nouvelle version :
 | 1.8.7 | Sous WSL, plus aucun dossier `C:\Users\…\lighthouse.xxxx` dans le projet. La mesure de performance utilise le port 4100 (Next.js) : plus de conflit avec `npm run dev` (port 3000). |
 | 1.8.8 | La boucle des pages ne mesure plus que la page vérifiée (`npm run perf:page -- <page>`), au lieu de tout le site : nettement plus rapide. Les seuils sont vérifiés sur le passage médian des 3 mesures. |
 | 1.8.9 | Mise à jour des projets déjà démarrés vérifiée sur un vrai projet : adresses propres au projet dans `performance.routes` (plus de page 404 mesurée), `npm run lint` ne bloque plus sur la configuration Lighthouse, serveur de mesure compressé comme l’hébergement réel (le poids du JavaScript n’est plus doublé), colonne « Appareil » aussi dans le portail HTML, `npm run test:ui` ne rejoue plus toutes les stories, plus de faux défaut de contraste pendant un changement de thème. |
+| 1.8.10 | Le plugin s’importe dans Cowork (Customize → Plugins → Upload plugin) : le modèle de la page composant du portail Next.js est rangé sous `composants/_id_/` (Cowork refuse les crochets dans un zip) et se recopie dans le projet sous `composants/[id]/`. Rien ne change pour les projets existants. |
 
 #### Claude Design : fin du site séparé le 14 décembre 2026
 
