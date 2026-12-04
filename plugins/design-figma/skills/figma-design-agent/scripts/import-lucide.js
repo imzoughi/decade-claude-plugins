@@ -13,7 +13,9 @@
 const ICONS = { /* "shopping-cart": "<svg …>", … */ };
 
 const CONFIG = {
-  pageName: "Components",
+  pageName: "Icônes",          // structure native du fichier (references/file-structure.md)
+  legacyPageNames: ["Components"],
+  sectionName: "Icônes",
   containerName: "icons",
   colorVariableName: "color/icon/default",
   strokeWeight: 2,      // standard Lucide ; ne pas modifier sans décision de direction artistique
@@ -21,8 +23,10 @@ const CONFIG = {
 
 const pascal = (n) => n.split(/[-_]/).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
 
-const page = figma.root.children.find((p) => p.name === CONFIG.pageName);
-if (!page) return { error: `Page "${CONFIG.pageName}" introuvable` };
+let page = figma.root.children.find((p) => p.name === CONFIG.pageName)
+  || figma.root.children.find((p) => CONFIG.legacyPageNames.includes(p.name));
+if (!page) { page = figma.createPage(); page.name = CONFIG.pageName; }
+await page.loadAsync();
 await figma.setCurrentPageAsync(page);
 
 const colorVars = await figma.variables.getLocalVariablesAsync("COLOR");
@@ -41,7 +45,10 @@ if (!container) {
   container.primaryAxisSizingMode = "FIXED";
   container.counterAxisSizingMode = "AUTO";
   container.fills = [];
-  page.appendChild(container);
+  // Norme : les icônes vivent dans une section « Icônes » de la page Icônes.
+  let section = page.findOne((n) => n.type === "SECTION" && n.name.startsWith(CONFIG.sectionName));
+  if (!section) { section = figma.createSection(); section.name = CONFIG.sectionName; page.appendChild(section); section.x = 0; section.y = 0; section.resizeWithoutConstraints(1120, 400); }
+  section.appendChild(container); container.x = 80; container.y = 120;
 }
 
 const created = [];

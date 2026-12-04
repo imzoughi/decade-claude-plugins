@@ -52,6 +52,18 @@ Pour les pages **Persuader** (accueil, landing, page de marque, éditorial) :
 Pour les pages **Opérer** (fiche produit, liste, panier, tunnel, compte), la règle « une section par
 écran » ne s'applique pas : la densité vient du référentiel e-commerce.
 
+**Dans Figma** (page d'accueil de la démo Lap & Layer) :
+
+- hero en hauteur fixe = hauteur d'écran moins l'en-tête (900 − 72 à 1440) ; sections suivantes en
+  auto-layout « hug » avec `minHeight` = hauteur d'écran sur desktop, contenu centré ; mobile et
+  tablette : hauteur au contenu ;
+- s'il reste du vide, **agrandir les images** de la section (plafond de ratio), pas les marges ;
+- mesurer après chaque appel la hauteur du contenu face à celle de la section, puis vérifier sur
+  capture aux 7 breakpoints (le moment typographique déborde vite à 1024 px) ;
+- moment typographique : un style par breakpoint (`Display/XL`, `Display/XL/laptop`, `/tablet`,
+  `/mobile`) plutôt qu'une taille modifiée dans l'écran (le texte perdrait son style) ; `clamp()` en
+  code.
+
 ## 3. Le produit et les images
 
 - **Le produit en grand**, entier, qui occupe l'essentiel de son cadre ; jamais en taille moyenne dans

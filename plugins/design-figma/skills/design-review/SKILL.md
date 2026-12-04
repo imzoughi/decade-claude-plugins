@@ -1,13 +1,8 @@
 ---
 name: design-review
-description: >
-  Ce skill s'utilise quand l'utilisateur demande d'« auditer un design Figma », de « vérifier
-  l'accessibilité d'une maquette », de « relire un fichier Figma avant dev », de vérifier qu'un design
-  est « prêt pour figma-to-code » ou de « noter un design ». Il audite un fichier Figma existant, en
-  dehors du process complet : critique notée sur 40, audit WCAG 2.2 AA / RGAA, contrat de handoff et
-  constats classés de P0 à P3.
+description: "Ce skill s'utilise quand l'utilisateur demande d'« auditer un design Figma », de « vérifier l'accessibilité d'une maquette », de « relire un fichier Figma avant dev », de vérifier qu'un design est « prêt pour figma-to-code » ou de « noter un design ». Il audite un fichier Figma existant, en dehors du process complet : critique notée sur 40, audit WCAG 2.2 AA / RGAA, contrat de handoff et constats classés de P0 à P3.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Revue d'un design Figma existant

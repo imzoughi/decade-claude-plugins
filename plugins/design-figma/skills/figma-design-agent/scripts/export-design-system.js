@@ -1,7 +1,8 @@
 // export-design-system.js : export en LECTURE SEULE du design system d'un fichier Figma.
 //
-// Usage : charger d'abord le skill figma-use, puis passer ce code à `use_figma` (une seule page à la
-// fois : celle des composants). Le retour JSON est à enregistrer tel quel dans
+// Usage : charger d'abord le skill figma-use, puis passer ce code à `use_figma`. Il lit toutes les pages
+// de composants de la structure native (« Composants · <Famille> », voir references/file-structure.md)
+// et, pour un ancien fichier, la page « Components ». Le retour JSON est à enregistrer tel quel dans
 // <dossier projet>/design-system/figma-export.json, puis à transformer avec :
 //   python3 scripts/build-ds-kit.py <dossier projet>/design-system/figma-export.json
 //
@@ -12,7 +13,9 @@
 // { components: true }, et fusionner les deux JSON.
 
 const CONFIG = {
-  componentsPage: "Components",
+  componentsPagePrefix: "Composants · ",   // une page par famille (norme 0.8)
+  iconsPage: "Icônes",
+  legacyComponentsPages: ["Components"],  // anciens fichiers
   include: { variables: true, styles: true, components: true },
   maxComponents: 400,
 };
@@ -96,12 +99,20 @@ if (CONFIG.include.styles) {
 }
 
 if (CONFIG.include.components) {
-  const page = figma.root.children.find((p) => p.name === CONFIG.componentsPage);
-  if (!page) {
-    out.warnings.push(`Page "${CONFIG.componentsPage}" introuvable : composants non exportés`);
+  const pages = figma.root.children.filter((p) => p.name.startsWith(CONFIG.componentsPagePrefix) || p.name === CONFIG.iconsPage || CONFIG.legacyComponentsPages.includes(p.name));
+  if (!pages.length) {
+    out.warnings.push(`Aucune page « ${CONFIG.componentsPagePrefix}<Famille> » : composants non exportés`);
   } else {
-    await figma.setCurrentPageAsync(page);
-    const nodes = page.findAll((n) => n.type === "COMPONENT_SET" || (n.type === "COMPONENT" && (!n.parent || n.parent.type !== "COMPONENT_SET")));
+    const nodes = [];
+    const FAMILY = new Map();
+    for (const page of pages) {
+      await page.loadAsync();
+      for (const n of page.findAll((n) => n.type === "COMPONENT_SET" || (n.type === "COMPONENT" && (!n.parent || n.parent.type !== "COMPONENT_SET")))) {
+        FAMILY.set(n.id, page.name.startsWith(CONFIG.componentsPagePrefix) ? page.name.slice(CONFIG.componentsPagePrefix.length) : page.name === CONFIG.iconsPage ? "Icônes" : null);
+        if (n.parent && n.parent.type !== "SECTION" && page.name.startsWith(CONFIG.componentsPagePrefix)) out.warnings.push(`${n.name} : hors section (norme : une section au nom du composant)`);
+        nodes.push(n);
+      }
+    }
     if (nodes.length > CONFIG.maxComponents) out.warnings.push(`${nodes.length} composants : seuls les ${CONFIG.maxComponents} premiers sont exportés`);
     for (const n of nodes.slice(0, CONFIG.maxComponents)) {
       const defs = n.componentPropertyDefinitions || {};
@@ -141,9 +152,10 @@ if (CONFIG.include.components) {
         if (!("children" in node) || depth > 3) return;
         for (const ch of node.children) {
           if (DEFAULT.test(ch.name)) { if (depth <= 2) unnamed.push(ch.name); }
-          // Même nom sous le même parent = éléments répétés d'une liste (nav-item…) : ce n'est pas un doublon.
-          else if (anatomy.includes(ch.name)) { if (parentOf[ch.name] !== node.id) dup.push(ch.name); }
-          else { anatomy.push(ch.name); parentOf[ch.name] = node.id; }
+          // Même nom sous le même parent, ou sous des parents qui portent le même nom (lignes d'un
+          // tableau, éléments d'une liste) = structure répétée : ce n'est pas un doublon.
+          else if (anatomy.includes(ch.name)) { if (parentOf[ch.name] !== node.id && parentOf[ch.name + "#name"] !== node.name) dup.push(ch.name); }
+          else { anatomy.push(ch.name); parentOf[ch.name] = node.id; parentOf[ch.name + "#name"] = node.name; }
           if (ch.type !== "INSTANCE") walk(ch, depth + 1);
         }
       };
@@ -155,6 +167,7 @@ if (CONFIG.include.components) {
         id: n.id,
         key: n.key,
         name: n.name,
+        family: FAMILY.get(n.id) || null,
         type: n.type,
         description: n.description || "",
         variantCount: n.type === "COMPONENT_SET" ? n.children.length : 1,

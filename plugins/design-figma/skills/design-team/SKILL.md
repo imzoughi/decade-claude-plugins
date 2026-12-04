@@ -1,13 +1,8 @@
 ---
 name: design-team
-description: >
-  Ce skill s'utilise quand l'utilisateur demande de « lancer l'équipe design », de « créer un design
-  Figma de A à Z », de « designer une page / un écran / une landing dans Figma », ou de produire un
-  design prêt pour figma-to-code. Il orchestre une équipe d'agents (recherche UX, design system, UI,
-  motion et prototype, QA) qui livre un fichier Figma professionnel, accessible (WCAG 2.2 AA / RGAA),
-  décliné aux 7 breakpoints standard, exportable en retina, prototypé et prêt à coder.
+description: "Ce skill s'utilise quand l'utilisateur demande de « lancer l'équipe design », de « créer un design Figma de A à Z », de « designer une page / un écran / une landing dans Figma », ou de produire un design prêt pour figma-to-code. Il orchestre une équipe d'agents (recherche UX, design system, UI, motion et prototype, QA) qui livre un fichier Figma professionnel, accessible (WCAG 2.2 AA / RGAA), décliné aux 7 breakpoints standard, exportable en retina, prototypé et prêt à coder.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Équipe design : orchestrateur (Lead design)
@@ -124,7 +119,7 @@ Lancer le Design System Architect (mode system), en deux temps :
 2. **Construction et kit** : relancer l'agent avec la direction retenue. Il construit le design system
    dans Figma, puis génère le **kit design system** (`design-system/` : tokens CSS, preset Tailwind,
    types des composants, fiches, rapport). En mode Direct, montrer ensuite la
-   capture de la page Components et la table des contrastes.
+   capture des pages Composants · <Famille> et la table des contrastes.
 
 ### Phase 3 : Écrans UI
 
@@ -168,11 +163,16 @@ les node IDs. Le QA ne corrige jamais lui-même. Ensuite, relancer un QA ciblé 
    `figma-design-agent` : export, `build-ds-kit.py`, rapport sans élément « À corriger »). C'est la
    version livrée au développement.
 2. Rédiger `04-handoff.md` à partir de `templates/04-handoff.md`, et en reporter l'essentiel sur la page
-   `Handoff` du fichier Figma.
-3. **Proposer**, sans le faire d'office, de publier le design system comme artefact « Design System »
+   `Handoff` du fichier Figma. À partir de la deuxième livraison, remplir la section « Changements » :
+   composants ajoutés, modifiés, renommés ou supprimés (un renommage ou une suppression casse le code et
+   doit être annoncé).
+3. **Créer une version nommée** dans l'historique Figma (contrat, point 16) : avec `use_figma`, après
+   avoir chargé `figma-use`, `await figma.saveVersionHistoryAsync("v<version du kit> · <date> · <objet>",
+   "<résumé des changements>")`. Noter le titre de la version dans `04-handoff.md`.
+4. **Proposer**, sans le faire d'office, de publier le design system comme artefact « Design System »
    sur claude.ai : une référence navigable à partager avec le client et les développeurs, que Claude et
    Claude Design savent lire (`design-system-kit.md` §4).
-4. **Checkpoint final** : résumer en 5 lignes, avec les liens de prototype et le dossier du kit. Rappeler que tous les
+5. **Checkpoint final** : résumer en 5 lignes, avec les liens de prototype et le dossier du kit. Rappeler que tous les
    écrans s'exportent en PNG @2x par *Fichier → Exporter*. Proposer ensuite d'enchaîner sur
    `figma-to-code` avec les liens des 7 breakpoints, le kit design system, la fiche motion et le repo cible.
 
@@ -198,7 +198,7 @@ les node IDs. Le QA ne corrige jamais lui-même. Ensuite, relancer un QA ciblé 
 
 ## Ressources
 
-- `references/handoff-contract.md` : les 14 points exigés avant toute livraison.
+- `references/handoff-contract.md` : les 16 points exigés avant toute livraison.
 - `references/ecommerce-playbook.md` : le référentiel e-commerce Decade, appliqué par défaut.
 - `templates/design-state.md`, `templates/04-handoff.md` : modèles des fichiers partagés. Le brief
   (`00-brief.md`) est produit par le skill `design-brief`.

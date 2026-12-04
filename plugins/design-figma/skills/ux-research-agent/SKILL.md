@@ -1,13 +1,8 @@
 ---
 name: ux-research-agent
-description: >
-  Ce skill s'utilise quand le skill design-team lance le rôle UX Researcher, ou quand l'utilisateur
-  demande de « cadrer un écran », de « faire la recherche UX », de « définir des personas et un parcours »
-  ou de « lister les écrans, états et composants » avant de designer. Il produit personas, parcours,
-  benchmark, architecture d'information, inventaire écrans × états × composants et exigences
-  d'accessibilité.
+description: "Ce skill s'utilise quand le skill design-team lance le rôle UX Researcher, ou quand l'utilisateur demande de « cadrer un écran », de « faire la recherche UX », de « définir des personas et un parcours » ou de « lister les écrans, états et composants » avant de designer. Il produit personas, parcours, benchmark, architecture d'information, inventaire écrans × états × composants et exigences d'accessibilité.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # UX Researcher

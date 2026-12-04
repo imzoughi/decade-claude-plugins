@@ -39,6 +39,7 @@ variables Figma reprennent leurs noms, et les écarts sont remontés au Lead.
 | Polices | `font/family/rôle` | `sans`, `serif`, `display`, `mono` | `font/family/sans` |
 | Mouvement | `motion/duration/vitesse` · `motion/easing/courbe` | `instant` `fast` `base` `slow` · `in` `out` `in-out` `emphasized` | `motion/duration/fast` |
 | Breakpoints | `breakpoint/préréglage` | `mobile-s` … `4k` | `breakpoint/laptop-l` |
+| Superposition (z-index) | `z/rôle` | `base`, `sticky`, `header`, `dropdown`, `drawer`, `overlay`, `modal`, `toast` | `z/header`, `z/modal` → `var(--z-modal)` |
 
 **Les valeurs à l'intérieur d'une famille** :
 
@@ -51,7 +52,9 @@ variables Figma reprennent leurs noms, et les écarts sont remontés au Lead.
 
 - **Styles de texte** : `Groupe/Palier`, par exemple `Display/L`, `Heading/H1`…`H4`, `Body/L|M|S`,
   `Label/M|S`, `Caption/M`.
-- **Styles d'effet** : `Elevation/sm|md|lg` et `Focus/ring`.
+- **Styles d'effet** : `Elevation/sm|md|lg` et `Focus/ring`. Figma n'a pas de variable « ombre » :
+  l'ombre est un style d'effet dont la couleur, le décalage, le flou et l'étalement sont liés à des
+  variables. Aucune ombre saisie à la main sur un calque.
 
 **Code syntax** : `var(--<nom avec des tirets>)`. Exemple : `color/action/primary/hover` donne
 `var(--color-action-primary-hover)`.
@@ -86,7 +89,7 @@ Même composant pour les trois profils : **Product Card**, avec `Variant=Default
 | Préfixe | Rôle | Couche ITCSS |
 |---|---|---|
 | `o-` | objet de mise en page, sans décor | Objects |
-| `c-` | composant de l'interface | Components |
+| `c-` | composant de l'interface | pages `Composants · <Famille>` |
 | `u-` | utilitaire à une seule responsabilité | Utilities |
 | `is-` / `has-` | état temporaire | ajouté au bloc |
 | `js-` | accroche JavaScript, jamais stylée | — |

@@ -99,12 +99,14 @@ Le Design System Architect propose **2 ou 3 directions** (intention, palette, ty
 
 Il construit ensuite dans Figma :
 
-- les pages `Cover`, `Foundations`, `Components`, `Screens` et `Handoff` ;
+- une navigation 100 % native : `Couverture`, puis le design system (`Fondations`, une page
+  `Composants · <Famille>` par famille, `Icônes`), les `Écrans` rangés en sections par parcours, et la
+  livraison (`Prototype`, `Handoff`), séparés par des séparateurs de pages ;
 - les variables de couleur (gammes OKLCH, neutres teintés), d'espacement, de rayon, de typographie et
   de mouvement, chacune avec sa *code syntax* `var(--…)` ;
 - les composants avec tous leurs états : défaut, survol, focus, pressé, désactivé, chargement, erreur…
 
-En mode Direct, vous recevez une capture de la page Components et la table des contrastes.
+En mode Direct, vous recevez une capture des pages de composants et la table des contrastes.
 
 ### Étape 3 : les écrans
 

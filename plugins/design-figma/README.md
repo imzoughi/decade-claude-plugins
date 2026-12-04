@@ -7,7 +7,7 @@ Vous décrivez un besoin, par exemple « une landing page pour notre offre B2B �
 recherche UX, le design system, les écrans et un contrôle qualité indépendant. Elle livre un fichier
 Figma structuré pour que le plugin **figma-to-code** l'implémente sans approximation.
 
-Version 0.7.0, par Decade, agence spécialiste du e-commerce.
+Version 0.8.0, par Decade, agence spécialiste du e-commerce.
 
 ---
 
@@ -34,7 +34,8 @@ Points forts :
 - **Prototype et motion** : interactions, parcours cliquables et animations, avec une alternative en mouvement réduit.
 - **Convention de nommage Decade** (`naming-conventions.md`) : un même nom de la variable Figma à la classe CSS ; tokens `famille/rôle/variante/état`, calques de composant nommés qui deviennent éléments BEM, classes de module ou slots Tailwind ; contrôle automatique dans le rapport du kit.
 - **Kit design system prêt pour le code**, généré depuis Figma et inspiré de Claude Design : `tokens.css`, squelettes de code selon l'**architecture CSS** du projet (**BEM + ITCSS**, standard Decade ; Tailwind ; CSS Modules), types TypeScript des composants, contrat `components.json`, fiches composants, format DTCG, rapport de synchronisation. Publication possible comme design system navigable sur claude.ai.
-- **Contrat de handoff en 14 points**, aligné sur ce que lit figma-to-code.
+- **Navigation native dans Figma** (`file-structure.md`) : couverture, séparateurs de pages, une page par famille de composants avec une section par composant, écrans rangés en sections par parcours ; aucun sommaire à liens à entretenir ; contrôle automatique (`audit-structure.js`).
+- **Contrat de handoff en 16 points**, aligné sur ce que lit figma-to-code.
 - **Icônes Lucide par défaut**, sous licence ISC compatible avec un usage commercial. Elles sont nommées
   comme dans `lucide-react`, ce qui évite l'export SVG côté code.
 - **Vous gardez la main** : un checkpoint après la recherche, le choix de la direction visuelle et une

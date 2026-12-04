@@ -1,14 +1,8 @@
 ---
 name: design-brief
-description: >
-  Ce skill s'utilise au lancement d'un projet design, quand le skill design-team démarre sa phase 0,
-  ou quand l'utilisateur demande de « préparer le brief design », de « cadrer le projet avec le
-  client », de « faire le questionnaire de lancement » ou de « définir les choix de design du
-  client ». Il guide le pilote de projet, question par question, pour fixer les choix du client
-  (offre, plateforme, cible, périmètre, marque, direction visuelle, contenus, fonctionnalités) et
-  produit un brief exploitable par l'équipe d'agents.
+description: "Ce skill s'utilise au lancement d'un projet design, quand le skill design-team démarre sa phase 0, ou quand l'utilisateur demande de « préparer le brief design », de « cadrer le projet avec le client », de « faire le questionnaire de lancement » ou de « définir les choix de design du client ». Il guide le pilote de projet, question par question, pour fixer les choix du client (offre, plateforme, cible, périmètre, marque, direction visuelle, contenus, fonctionnalités) et produit un brief exploitable par l'équipe d'agents.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Brief design guidé

@@ -76,7 +76,7 @@ Pour que ce contrat soit propre, nommer les propriétés Figma comme les futures
 ## 3. Générer le kit
 
 1. Charger `figma-use`, puis passer `scripts/export-design-system.js` à `use_figma` (lecture seule, page
-   `Components`). Enregistrer le JSON retourné dans `design-system/figma-export.json`. Si le fichier
+   `Composants · <Famille>` et `Icônes`). Enregistrer le JSON retourné dans `design-system/figma-export.json`. Si le fichier
    est volumineux, faire deux appels (variables et styles, puis composants) et fusionner les deux JSON.
 2. Lancer :
 

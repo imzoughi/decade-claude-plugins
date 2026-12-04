@@ -4,13 +4,20 @@
 // de `use_figma` (une page par appel). Le script ne modifie rien : il lit la page et renvoie un
 // rapport JSON qui alimente les points 2, 3, 4, 6 à 9 et 11 du contrat de handoff.
 //
+// Contrôles de structure (0.9.0) : Groups dans la mise en page (groupsInLayout), calques masqués
+// (hiddenLayers), rectangles ou frames vides utilisés comme espacement (possibleSpacers), captures
+// d'interface collées en image (possibleUiScreenshots), espacements et rayons non liés à une variable
+// (unboundSpacing, unboundRadius), ombres hors style d'effet (unboundShadows), interlignage « Auto » (autoLineHeight) et styles de texte surchargés
+// (textStyleOverrides). Les catégories « possible… » sont des soupçons : confirmer sur capture.
+//
 // Ne contrôle PAS : les instances détachées (vérification visuelle et get_metadata), les contrastes
 // (scripts/palette.py), les annotations (vérification manuelle) et le prototype (lecture des réactions).
 // Mesure l'adoption du design system (part des calques visibles qui viennent d'une instance ou de tokens)
 // et repère les instances probablement détachées.
 
 const CONFIG = {
-  pageName: "Screens",   // page à auditer
+  pageName: "Écrans",    // page à auditer (structure native : sections par parcours)
+  legacyPageNames: ["Screens"],
   sampleSize: 15,        // nombre d'exemples renvoyés par catégorie
   minTarget: 24,         // WCAG 2.5.8
   touchTarget: 44,       // recommandation pour le tactile (frames dont le nom contient "Mobile")
@@ -23,10 +30,12 @@ const CONFIG = {
   checkImageResolution: true,
 };
 
-const page = figma.root.children.find((p) => p.name === CONFIG.pageName);
+const page = figma.root.children.find((p) => p.name === CONFIG.pageName)
+  || figma.root.children.find((p) => CONFIG.legacyPageNames.includes(p.name));
 if (!page) {
   return { error: `Page "${CONFIG.pageName}" introuvable`, pages: figma.root.children.map((p) => p.name) };
 }
+await page.loadAsync();
 await figma.setCurrentPageAsync(page);
 
 const DEFAULT_NAME = /^(Frame|Group|Rectangle|Ellipse|Vector|Text|Line|Polygon|Star|Image|Section|Component|Instance)( \d+)?$/;
@@ -83,6 +92,47 @@ function unboundSolidFill(n) {
   return n.fills.some((p) => p.visible !== false && p.type === "SOLID" && !(p.boundVariables && p.boundVariables.color));
 }
 
+// --- Contrôles de structure (0.9.0) ---
+const SPACING_FIELDS = ["itemSpacing", "counterAxisSpacing", "paddingLeft", "paddingRight", "paddingTop", "paddingBottom"];
+const RADIUS_FIELDS = ["topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"];
+// Un Group qui ne contient que des formes (icône, illustration) est toléré ; dès qu'il contient du texte,
+// un frame ou une instance, c'est de la mise en page sans Auto Layout.
+const SHAPE_TYPES = new Set(["VECTOR", "BOOLEAN_OPERATION", "ELLIPSE", "POLYGON", "STAR", "LINE", "RECTANGLE"]);
+const UI_IMAGE_NAME = /screen|capture|screenshot|maquette|mockup|\bui\b|interface|bandeau|banner|header|footer|\bnav|menu|bouton|button/i;
+const hasVisiblePaint = (arr) => Array.isArray(arr) && arr.some((p) => p.visible !== false && (p.opacity === undefined || p.opacity > 0));
+function isSpacer(n) {
+  const empty = n.type === "RECTANGLE" || (n.type === "FRAME" && (!n.children || n.children.length === 0));
+  if (!empty) return false;
+  if (!n.parent || !("layoutMode" in n.parent) || n.parent.layoutMode === "NONE") return false;
+  if (n.layoutPositioning === "ABSOLUTE") return false;
+  if (hasVisiblePaint(n.fills) || hasVisiblePaint(n.strokes)) return false;
+  if (Array.isArray(n.effects) && n.effects.some((e) => e.visible !== false)) return false;
+  return true;
+}
+function unboundFields(n, fields) {
+  const bv = n.boundVariables || {};
+  return fields.filter((f) => typeof n[f] === "number" && n[f] > 0 && !bv[f]);
+}
+// Frame d'écran qui contient le nœud (enfant direct de la page ou d'une section).
+function screenFrame(n) {
+  let p = n;
+  while (p.parent && p.parent.type !== "PAGE" && p.parent.type !== "SECTION") p = p.parent;
+  return p;
+}
+const styleCache = {};
+async function textStyleDiff(n) {
+  if (typeof n.textStyleId !== "string" || n.textStyleId === "") return [];
+  if (!(n.textStyleId in styleCache)) styleCache[n.textStyleId] = await figma.getStyleByIdAsync(n.textStyleId);
+  const s = styleCache[n.textStyleId];
+  if (!s) return [];
+  const diff = [];
+  if (n.fontSize !== figma.mixed && n.fontSize !== s.fontSize) diff.push(`fontSize ${n.fontSize} ≠ ${s.fontSize}`);
+  if (n.fontName !== figma.mixed && (n.fontName.family !== s.fontName.family || n.fontName.style !== s.fontName.style)) diff.push("fontName");
+  if (n.lineHeight !== figma.mixed && JSON.stringify(n.lineHeight) !== JSON.stringify(s.lineHeight)) diff.push("lineHeight");
+  if (n.letterSpacing !== figma.mixed && JSON.stringify(n.letterSpacing) !== JSON.stringify(s.letterSpacing)) diff.push("letterSpacing");
+  return diff;
+}
+
 const nodes = page.findAll(() => true);
 report.totalNodes = nodes.length;
 const VARIANT_NAME = /^[^=,]+=[^=,]+(, ?[^=,]+=[^=,]+)*$/;
@@ -111,6 +161,27 @@ for (const n of nodes) {
 
   if (own && n.type === "FRAME" && n.layoutMode === "NONE" && n.children && n.children.length > 1) add("noAutoLayout", n);
 
+  // Groups utilisés pour la mise en page (P1-1).
+  if (own && n.type === "GROUP" && n.children.some((c) => !SHAPE_TYPES.has(c.type))) add("groupsInLayout", n);
+
+  // Calques masqués (P1-6) : on ne signale que le plus haut calque masqué d'une branche.
+  if (own && n.visible === false && n.parent && n.parent.visible !== false) add("hiddenLayers", n, { type: n.type });
+
+  // Rectangles ou frames vides servant d'espacement dans un Auto Layout (P1-2).
+  if (own && isSpacer(n)) add("possibleSpacers", n, { w: Math.round(n.width), h: Math.round(n.height) });
+
+  // Espacements et rayons non liés à une variable (P1-9).
+  if (own && (n.type === "FRAME" || n.type === "COMPONENT") && n.layoutMode && n.layoutMode !== "NONE") {
+    const loose = unboundFields(n, SPACING_FIELDS);
+    if (loose.length) add("unboundSpacing", n, { fields: loose.map((f) => `${f}=${n[f]}`) });
+  }
+  if (own && (n.type === "FRAME" || n.type === "RECTANGLE" || n.type === "COMPONENT") && "topLeftRadius" in n) {
+    const loose = unboundFields(n, RADIUS_FIELDS);
+    if (loose.length) add("unboundRadius", n, { radius: n.cornerRadius === figma.mixed ? "mixed" : n.cornerRadius });
+  }
+  // Ombre saisie à la main au lieu d'un style d'effet `Elevation/*`.
+  if (own && Array.isArray(n.effects) && n.effects.some((e) => e.visible !== false && /SHADOW/.test(e.type)) && !n.effectStyleId) add("unboundShadows", n);
+
   if (own && n.type !== "TEXT" && unboundSolidFill(n)) add("unboundFills", n, { type: n.type });
 
   if (n.type === "TEXT") {
@@ -119,6 +190,11 @@ for (const n of nodes) {
       else if (n.textStyleId === figma.mixed) add("textMixedStyles", n);
       if (unboundSolidFill(n)) add("unboundTextFills", n);
       if (n.textAutoResize === "NONE" || n.textAutoResize === "TRUNCATE") add("fixedHeightText", n, { textAutoResize: n.textAutoResize });
+      // Interlignage « Auto » : pas d'équivalent exact en CSS (P1-16).
+      if (n.lineHeight !== figma.mixed && n.lineHeight.unit === "AUTO") add("autoLineHeight", n);
+      // Style de texte appliqué puis surchargé à la main (P1-16).
+      const diff = await textStyleDiff(n);
+      if (diff.length) add("textStyleOverrides", n, { diff });
     }
     if (LOREM.test(n.characters)) add("loremIpsum", n);
   }
@@ -126,6 +202,14 @@ for (const n of nodes) {
   const imagePaints = "fills" in n && Array.isArray(n.fills) ? n.fills.filter((p) => p.type === "IMAGE" && p.visible !== false) : [];
   const hasImageFill = imagePaints.length > 0;
   if ((ASSET_NAME.test(n.name) || hasImageFill) && !hasExport(n)) add("assetsWithoutExport", n, { imageFill: hasImageFill });
+
+  // Captures d'interface collées en image (P1-18) : nom évocateur, ou image en bandeau pleine largeur
+  // et peu haute, typique d'un header, d'une barre de navigation ou d'un bandeau promo.
+  if (own && hasImageFill) {
+    const screen = screenFrame(n);
+    const banner = screen !== n && n.width >= screen.width * 0.9 && n.height <= 120;
+    if (UI_IMAGE_NAME.test(n.name) || banner) add("possibleUiScreenshots", n, { reason: banner ? "bandeau pleine largeur" : "nom", w: Math.round(n.width), h: Math.round(n.height) });
+  }
 
   // Retina : images matricielles exportées au moins en @2x, source assez grande.
   if (hasImageFill && own) {

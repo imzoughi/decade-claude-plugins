@@ -38,6 +38,10 @@ tics de rédaction).
 - 1 ou 2 familles au maximum. Pistes disponibles dans Figma : Instrument Sans, Plus Jakarta Sans,
   Figtree, Onest, Outfit, Manrope, DM Sans, plus un serif éditorial en titre si la direction s'y prête.
   Vérifier la disponibilité avec `figma.listAvailableFontsAsync()`.
+- **Licence** : une police de marque n'est utilisée qu'avec une licence **web** confirmée (le site la
+  charge). Noter la famille, les graisses, la licence et qui fournit les fichiers sur la page `Handoff`.
+- **Interlignage explicite** dans chaque style de texte (en px ou en %), jamais « Auto » : il n'a pas
+  d'équivalent exact en CSS.
 - Échelle modulaire de ratio 1,2 à 1,333, avec 6 à 8 tailles, par exemple 12 / 14 / 16 / 18 / 24 / 32 /
   40 / 56. Préférer peu de tailles bien contrastées.
 - Corps de texte à 16 px minimum, jamais sous 12 px. Interligne du corps de 1,5 à 1,7. Titres :

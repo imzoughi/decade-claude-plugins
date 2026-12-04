@@ -124,6 +124,8 @@ def family_of(var, coll_name):
             return "motion"
         if "breakpoint" in n or "breakpoint" in cn:
             return "breakpoint"
+        if n.startswith("z/") or n.startswith("z-index") or "z-index" in cn or "zindex" in cn:
+            return "zindex"
         if "CORNER_RADIUS" in sc or "radius" in n or "radius" in cn or "rounded" in n:
             return "radius"
         if sc & {"GAP"} or any(k in n for k in ("space", "spacing", "gap", "pad", "inset", "margin")) or "spacing" in cn:
@@ -214,13 +216,13 @@ def build(export, args, previous):
         return val
 
     prev_usage = {}
-    for fam in ("color", "spacing", "radius", "shadow", "motion", "breakpoint", "dimension", "size", "opacity", "typescale"):
+    for fam in ("color", "spacing", "radius", "shadow", "motion", "breakpoint", "zindex", "dimension", "size", "opacity", "typescale"):
         for t in (previous.get(fam) or {}).get("tokens", []):
             if t.get("usage"):
                 prev_usage[t["name"]] = t["usage"]
 
     font_vars = {}
-    fams = {k: [] for k in ("color", "spacing", "radius", "shadow", "motion", "breakpoint", "typescale", "size", "opacity", "dimension")}
+    fams = {k: [] for k in ("color", "spacing", "radius", "shadow", "motion", "breakpoint", "zindex", "typescale", "size", "opacity", "dimension")}
     font_families = {}
     css_light, css_themes = [], {t["id"]: [] for t in themes[1:]}
 
@@ -279,7 +281,12 @@ def build(export, args, previous):
         if raw is None:
             report["skipped"].append(v["name"])
             continue
-        val = f"{round(float(raw), 3)}" if fam == "opacity" else px(raw)
+        if fam == "opacity":
+            val = f"{round(float(raw), 3)}"
+        elif fam == "zindex":
+            val = f"{int(round(float(raw)))}"  # sans unité : z-index CSS
+        else:
+            val = px(raw)
         fams[fam].append({"name": name, "value": val, "usage": usage, "figma": v["name"]})
         css_light.append(f"  --{name}: {val};")
         if not usage and fam in ("spacing", "radius"):
@@ -357,7 +364,7 @@ def build(export, args, previous):
                  "cssVars": {k: f"--{font_vars[k]}" for k in font_families},
                  "groups": list(groups.values())},
     }
-    for fam in ("spacing", "radius", "shadow", "motion", "breakpoint", "typescale", "size", "opacity", "dimension"):
+    for fam in ("spacing", "radius", "shadow", "motion", "breakpoint", "zindex", "typescale", "size", "opacity", "dimension"):
         if fams[fam]:
             tokens[fam] = {"tokens": fams[fam]}
 
@@ -514,7 +521,7 @@ def write_dtcg(out, tokens, export):
             node["$extensions"] = {"modes": {k: conv(x) for k, x in v.items()}}
         put(t.get("figma", t["name"]), node)
     types = {"spacing": "dimension", "radius": "dimension", "breakpoint": "dimension", "size": "dimension",
-             "dimension": "dimension", "typescale": "dimension", "opacity": "number", "shadow": "shadow"}
+             "dimension": "dimension", "typescale": "dimension", "opacity": "number", "zindex": "number", "shadow": "shadow"}
     for fam, ty in types.items():
         for t in tokens.get(fam, {}).get("tokens", []):
             node = {"$type": ty, "$value": t["value"]}

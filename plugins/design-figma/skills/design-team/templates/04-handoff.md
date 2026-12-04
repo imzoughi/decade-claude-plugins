@@ -5,6 +5,15 @@
 - **URL** :
 - **fileKey** :
 - **Revue QA** : score <xx>/40, constats ouverts : <P2 n, P3 n> (voir `05-review.md`)
+- **Version Figma nommée** : `v<version du kit> · <date> · <objet>`
+
+## Changements depuis la livraison précédente
+
+À remplir à partir de la deuxième livraison. Un renommage ou une suppression casse le code : toujours
+l'annoncer ici.
+
+| Composant | Ajouté / modifié / renommé (ancien nom → nouveau) / supprimé | Pages touchées |
+|---|---|---|
 
 ## Écrans
 
@@ -56,6 +65,11 @@ claude.ai : <lien ou « non publié »>.
 |---|---|---|
 
 Tokens `Motion` : durées, easing, alternative en mouvement réduit.
+
+## Polices
+
+| Famille | Graisses utilisées | Licence web | Fichiers fournis par |
+|---|---|---|---|
 
 ## Composants
 
