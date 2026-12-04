@@ -82,6 +82,11 @@ Si le projet est marchand, vérifier le référentiel e-commerce (`ecommerce-pla
 - bouton final de commande explicite ;
 - contraintes de la plateforme respectées.
 
+Polices et RGPD, pour tout projet : checklist § 6 de `privacy-and-fonts.md` (skill `design-team`,
+chemin transmis par le Lead) : licence et auto-hébergement des polices, bandeau et préférences cookies,
+substituts des contenus tiers, consentements des formulaires, mentions d'information, « Mes données »,
+interfaces trompeuses, données réelles dans les maquettes.
+
 Un manquement légal est au moins un **P1**.
 
 ## 8. Design system et kit
@@ -121,7 +126,7 @@ bannis en série, effets sur une boutique) est un **P1** ; un écart isolé, un 
 
 ## 9. Contrat de handoff
 
-Vérifier les 16 points de `handoff-contract.md` (chemin transmis par le Lead), avec les résultats de
+Vérifier les 17 points de `handoff-contract.md` (chemin transmis par le Lead), avec les résultats de
 `audit-handoff.js` : 7 breakpoints, exports retina, résolution des images.
 
 ## Gravité

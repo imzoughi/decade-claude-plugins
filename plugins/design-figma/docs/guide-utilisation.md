@@ -36,6 +36,42 @@ Figma ? »). Claude doit répondre avec votre e-mail, votre offre et un siège *
 | Auditer une maquette existante | « Audite ce design Figma : <lien> » | `design-review` |
 | Corriger ou compléter un design system existant | « Ajoute un composant Tabs au design system de <lien> » | `figma-design-agent` (system) |
 
+### Deux façons de lancer un projet complet
+
+| | Depuis une session normale | Avec l'orchestrateur `design-lead` (Claude Code) |
+|---|---|---|
+| Lancement | « Lance l'équipe design pour… » | `claude --agent design-figma:design-lead`, puis « Lance le projet… » |
+| Qui pilote | Claude, en suivant le skill `design-team` | l'agent `design-lead`, qui ne fait que cadrer, déléguer, arbitrer et livrer |
+| Recherche, design system, écrans, motion, QA | rôles enchaînés dans la même session, ou sous-agents | 5 agents dédiés, lancés par `design-lead` |
+| Quand le choisir | projet court, retouches, app Claude (Cowork) | projet complet de plusieurs écrans dans Claude Code |
+
+`design-lead` doit être **l'agent principal** de la session : un sous-agent ne peut pas lancer d'autres
+agents. Lancé autrement (par exemple via `@design-lead`), il vous le dit et propose de relancer la
+session avec la commande ci-dessus.
+
+### Les agents de l'équipe
+
+| Agent | Rôle | Écrit dans Figma |
+|---|---|---|
+| `design-lead` | orchestrateur : brief, checkpoints, `design-state.md`, arbitrages, handoff | non (il délègue) |
+| `design-ux-researcher` | recherche, parcours, inventaire écrans × états | non |
+| `design-ds-architect` | directions visuelles, variables, composants, kit | oui |
+| `design-ui-designer` | écrans, états, breakpoints, exports | oui |
+| `design-motion-designer` | prototype et animations | oui |
+| `design-qa` | revue indépendante notée sur 40 | non, lecture seule |
+
+Un seul agent écrit dans Figma à la fois, et le QA ne relit jamais ce qu'il a conçu.
+
+### Les workflows (beaucoup d'agents, beaucoup de tokens)
+
+| Workflow | Ce qu'il fait | Quand |
+|---|---|---|
+| `design-build` | construit les écrans un par un, chacun relu par le QA et corrigé (2 boucles au plus), puis le prototype | après les checkpoints de recherche et de design system |
+| `design-review` | 6 relectures en parallèle (UX, visuel, accessibilité, design system, handoff, conformité légale), 2 contradicteurs par constat P0 ou P1, puis `05-review.md` | avant la livraison |
+
+Ils ne se lancent **qu'avec votre accord explicite** (« lance le workflow design-review ») et ne posent
+aucune question en cours de route : les checkpoints se font avant et après.
+
 ---
 
 ## 3. Lancer un projet complet, pas à pas
@@ -143,6 +179,8 @@ Un Design QA **qui n'a pas conçu les écrans** produit `05-review.md` :
 - un **test « IA générique »** ;
 - un **audit WCAG 2.2 AA / RGAA** ;
 - la vérification du **contrat de handoff** ;
+- la **conformité légale** : polices sous licence et auto-hébergées, bandeau cookies, consentements
+  des formulaires, contenus tiers, « Mes données » (`privacy-and-fonts.md`) ;
 - des constats classés : **P0** bloquant, **P1** majeur, **P2** mineur, **P3** finition.
 
 **Seuil de livraison** : aucun P0, aucun P1 d'accessibilité, et au moins 30/40. Sinon, les corrections
@@ -211,6 +249,9 @@ proposer de corriger les constats.
 | Nouvelle landing | « Lance l'équipe design : landing pour notre offre SaaS de facturation, cible DAF de PME, Persuader, carte blanche, mode Auto. » |
 | Back-office | « Lance l'équipe design : écran de gestion des commandes (liste + détail), Opérer, avec notre design system Figma <lien>. » |
 | Reprise | « Reprends le projet design gamme-verte et ajoute la page panier. » |
+| Projet piloté par l'orchestrateur | `claude --agent design-figma:design-lead`, puis « Lance le projet gamme-verte : fiche produit et panier. » |
+| Revue complète avant livraison | « Lance le workflow design-review sur la section Panier, 1440 et 375. » |
+| Construction en série | « Lance le workflow design-build pour les écrans Détail de commande et Retour. » |
 | Audit RGAA | « Vérifie l'accessibilité de cette maquette avant recette : <lien>. » |
 | Enchaînement code | « Implémente le handoff du projet gamme-verte avec figma-to-code dans le repo gamme-verte-web. » |
 

@@ -3,6 +3,64 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en
 [SemVer](https://semver.org/lang/fr/).
 
+## [0.11.0] - 2026-12-04
+
+Polices et RGPD.
+
+### Ajouté
+- `skills/design-team/references/privacy-and-fonts.md` : référentiel appliqué à tout projet.
+  - Polices : licence (OFL, commerciale, services en ligne), **auto-hébergement** obligatoire
+    (jugement LG München I du 20 janvier 2022 sur Google Fonts), WOFF2, sous-ensembles, repli aux
+    métriques ajustées, section Polices du handoff.
+  - Cookies (CNIL) : « Tout refuser » de même niveau, croix = refus, préférences désactivées par
+    défaut, lien permanent dans le pied de page, choix conservé 6 mois.
+  - Contenus tiers (carte, vidéo, avis, chat) : composant `ConsentPlaceholder` avec alternative.
+  - Formulaires : minimisation, consentements distincts et décochés, jamais liés aux CGU, mention
+    d'information sous le bouton.
+  - Espace client : préférences de contact, « Télécharger mes données », « Supprimer mon compte ».
+  - Interfaces trompeuses à proscrire, checklist de revue, sources CNIL.
+- Contrat de handoff : **point 17** « Polices et RGPD » (17 points au lieu de 16).
+- Workflow `design-review` : 6e dimension « conformité légale ».
+- Brief : tour 7b enrichi (source des polices, outil de consentement) ; standards Decade du brief
+  complétés.
+
+### Modifié
+- Référentiel e-commerce : lignes Contenus tiers, Formulaires et compte, Polices ; composants
+  `CookiePreferences` et `ConsentPlaceholder`.
+- `quality-standards.md` (hébergement des polices), `review-rubric.md` (checklist RGPD),
+  template `04-handoff.md` (polices détaillées, section « Données personnelles et consentement »).
+- Agents : le Lead transmet `privacy-and-fonts.md` ; règles ajoutées au UX Researcher, au Design
+  System Architect, à l'UI Designer et au QA.
+
+## [0.10.0] - 2026-12-04
+
+Vrais sous-agents et workflows multi-agents.
+
+### Ajouté
+
+- `agents/design-lead.md` : l'orchestrateur (opus), à lancer comme agent principal de la session
+  (`claude --agent design-figma:design-lead`) : brief avec le pilote, délégation aux 5 agents de rôle
+  (outil Agent restreint à ces agents), checkpoints, workflows, handoff.
+- Docs : guide d'utilisation (deux façons de lancer un projet, tableau des agents, workflows, exemples) et FAQ (orchestrateur lancé en sous-agent, agents absents, consommation des workflows) mis à jour.
+- `agents/` : 5 agents de rôle, chacun avec son rôle, son modèle, ses outils, son skill préchargé et le
+  format du résumé rendu au Lead :
+  - `design-ux-researcher` (sonnet, sans Figma, WebSearch / WebFetch) ;
+  - `design-ds-architect` (opus, mode system) ;
+  - `design-ui-designer` (opus, mode screens) ;
+  - `design-motion-designer` (sonnet, mode motion) ;
+  - `design-qa` (opus, mode review et `design-review`, lecture seule).
+- `workflows/design-review.js` : revue en 5 dimensions parallèles, vérification contradictoire des P0 et
+  P1, rapport `05-review.md` et corrections par rôle.
+- `workflows/design-build.js` : écrans construits un par un, relus et corrigés (2 boucles au plus), puis
+  prototype ; écritures Figma strictement séquentielles.
+
+### Modifié
+
+- `design-team` : le tableau de l'équipe donne le `subagent_type` de chaque rôle ; la section « Lancer
+  les sous-agents » utilise les agents du plugin (repli sur `general-purpose` + `subagent-prompt.md`) ;
+  nouvelle section « Workflows multi-agents ».
+- `docs/architecture.md` : agents et workflows.
+
 ## [0.9.0] - 2026-12-04
 
 Contrôles issus de la comparaison avec le support « Figma to Code » de Jacadi (21 points P1).

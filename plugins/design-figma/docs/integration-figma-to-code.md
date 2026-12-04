@@ -53,7 +53,7 @@ des écarts. Il lit précisément :
 | États absents des maquettes (vide, chargement, erreur) | frames `States / Empty | Loading | Error` |
 | Contraste, focus visible, mouvement réduit (vérifiés en code) | déjà vérifiés et annotés au design |
 
-Le détail des 16 points se trouve dans `skills/design-team/references/handoff-contract.md`.
+Le détail des 17 points se trouve dans `skills/design-team/references/handoff-contract.md`.
 
 ## Enchaîner les deux plugins
 

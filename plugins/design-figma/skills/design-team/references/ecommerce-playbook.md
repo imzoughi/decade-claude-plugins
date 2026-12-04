@@ -25,7 +25,7 @@ et accessibles) · `QuantityStepper` · `AddToCartButton` (états Loading et Add
 `CartLine` · `FilterPanel` · `SortSelect` · `Pagination` ou `LoadMore` · `Breadcrumb` ·
 `ProductGallery` (zoom, miniatures, vidéo) · `Rating` et `ReviewList` · `Reassurance` (livraison,
 retours, paiement sécurisé, service client) · `CheckoutStepper` · `AddressForm` · `ShippingMethod` ·
-`PaymentMethod` (logos officiels) · `PromoCodeField` · `OrderSummary` · `CookieBanner` · `Toast`.
+`PaymentMethod` (logos officiels) · `PromoCodeField` · `OrderSummary` · `CookieBanner` · `CookiePreferences` · `ConsentPlaceholder` · `Toast`.
 
 ## 3. États propres au e-commerce (à dessiner)
 
@@ -68,7 +68,10 @@ Rappels de conception, à faire confirmer par le juriste du client : ce n'est pa
 | Accessibilité | **European Accessibility Act**, applicable au e-commerce depuis le 28 juin 2025. Cible WCAG 2.2 AA (couvre le RGAA 4.1.2). |
 | Annonce de réduction (directive « Omnibus », en vigueur en France depuis mai 2022) | Une réduction annoncée se calcule par rapport au **prix de référence**, soit le prix le plus bas pratiqué dans les 30 jours précédents. Le composant `Price` prévoit l'affichage de ce prix de référence. |
 | Prix | Prix TTC en euros, prix à l'unité de mesure quand il est requis, frais de livraison indiqués avant la commande. |
-| Cookies (CNIL) | Bandeau où **refuser est aussi simple qu'accepter** (bouton « Tout refuser » de même niveau), avec un lien de personnalisation. Il ne masque pas le contenu de façon bloquante sans choix possible. |
+| Cookies (CNIL) | Bandeau où **refuser est aussi simple qu'accepter** (bouton « Tout refuser » de même niveau), avec un lien de personnalisation. Il ne masque pas le contenu de façon bloquante sans choix possible. Détail : `privacy-and-fonts.md` § 2. |
+| Contenus tiers | Carte, vidéo, avis embarqués, chat : `ConsentPlaceholder` tant que la finalité n'est pas acceptée, avec une alternative (adresse en texte, lien externe). |
+| Formulaires et compte (RGPD) | Champs minimaux, consentements distincts et décochés (newsletter, SMS, partenaires), jamais liés aux CGU ; mention d'information sous le bouton ; « Télécharger mes données » et « Supprimer mon compte » dans l'espace client. Détail : `privacy-and-fonts.md` §§ 3-4. |
+| Polices | Licence web confirmée, fichiers **auto-hébergés** (pas de Google Fonts ni d'Adobe Fonts chargés depuis leurs serveurs). Détail : `privacy-and-fonts.md` § 1. |
 | Bouton final de commande | Libellé explicite qui mentionne l'obligation de payer, par exemple « Commander avec obligation de paiement » ou « Payer ». |
 | Droit de rétractation | Information sur le délai de 14 jours et sur les retours, accessible depuis la PDP, le panier et le tunnel. |
 | Avis clients | Indiquer si les avis sont contrôlés, et comment. |

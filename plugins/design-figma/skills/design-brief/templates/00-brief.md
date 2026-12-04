@@ -81,6 +81,9 @@ Traduction de `answers-to-design.md`, une ligne par sujet :
 - 7 breakpoints (320 · 375 · 425 · 768 · 1024 · 1440 · 2560), exports retina
 - Icônes Lucide, logos de paiement et de marques officiels
 - Conformité e-commerce : prix de référence (Omnibus), cookies (CNIL), bouton de commande explicite
+- Polices sous licence web et auto-hébergées ; RGPD dans les écrans : bandeau et préférences cookies,
+  substituts des contenus tiers, consentements distincts, mentions d'information, « Mes données »
+  (`privacy-and-fonts.md`)
 - Revue qualité indépendante, d'au moins 30/40
 
 ## 7. Points à confirmer avec le client

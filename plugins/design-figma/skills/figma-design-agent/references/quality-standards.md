@@ -40,6 +40,9 @@ tics de rédaction).
   Vérifier la disponibilité avec `figma.listAvailableFontsAsync()`.
 - **Licence** : une police de marque n'est utilisée qu'avec une licence **web** confirmée (le site la
   charge). Noter la famille, les graisses, la licence et qui fournit les fichiers sur la page `Handoff`.
+- **Hébergement** : polices auto-hébergées en WOFF2, jamais chargées depuis Google Fonts ou Adobe Fonts
+  (adresse IP transmise sans consentement) ; 2 familles et 4 fichiers au plus, repli aux métriques
+  ajustées. Détail : `privacy-and-fonts.md` du skill `design-team`.
 - **Interlignage explicite** dans chaque style de texte (en px ou en %), jamais « Auto » : il n'a pas
   d'équivalent exact en CSS.
 - Échelle modulaire de ratio 1,2 à 1,333, avec 6 à 8 tailles, par exemple 12 / 14 / 16 / 18 / 24 / 32 /
