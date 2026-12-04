@@ -68,8 +68,23 @@ Tokens `Motion` : durées, easing, alternative en mouvement réduit.
 
 ## Polices
 
-| Famille | Graisses utilisées | Licence web | Fichiers fournis par |
+| Famille | Graisses utilisées | Licence web | Fichiers fournis par | Hébergement | Sous-ensembles | À précharger |
+|---|---|---|---|---|---|---|
+
+Pile de repli : `<famille>, <famille> Fallback, system-ui, sans-serif` (métriques ajustées avec
+`size-adjust`). Format WOFF2, `font-display: swap`. Aucune police chargée depuis un CDN tiers.
+
+## Données personnelles et consentement
+
+| Service tiers | Finalité | Catégorie de consentement | Substitut sans consentement |
 |---|---|---|---|
+| <Google Maps> | carte du magasin | contenus tiers | adresse en texte + lien « Itinéraire » |
+
+- Bandeau : `CookieBanner` <node ID>, préférences : `CookiePreferences` <node ID>, lien « Gestion des
+  cookies » dans le pied de page.
+- Formulaires : consentements distincts et décochés, mention d'information (texte à faire valider par le
+  DPO du client).
+- Espace client : « Télécharger mes données », « Supprimer mon compte » <node IDs>.
 
 ## Composants
 

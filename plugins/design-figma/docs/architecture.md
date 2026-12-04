@@ -144,3 +144,24 @@ Chaque variable a un scope précis et une code syntax WEB `var(--…)`.
 - **Changer les breakpoints par défaut** : `breakpoints-retina.md`, `handoff-contract.md` (point 1) et
   `CONFIG.breakpoints` dans `audit-handoff.js`. Garder l'alignement avec figma-to-code.
 - Incrémenter `version` dans `.claude-plugin/plugin.json` et noter le changement dans `CHANGELOG.md`.
+
+## Agents et workflows (0.10.0)
+
+- **Orchestrateur** (`agents/design-lead.md`) : le Lead, lancé comme agent principal de la session
+  (`claude --agent design-figma:design-lead`). Son outil Agent est restreint aux 5 agents de rôle. Un
+  sous-agent ne pouvant pas lancer d'agents, il ne fonctionne pas comme sous-agent.
+- **Agents** (`agents/*.md`) : un fichier par rôle de l'équipe (UX Researcher, Design System Architect,
+  UI Designer, Motion & Interaction Designer, Design QA). Le Lead (skill `design-team`) les appelle avec
+  l'outil Agent (`subagent_type: design-figma:<agent>`). Chaque agent précharge son skill de rôle, a son
+  modèle (opus pour la conception et la revue, sonnet pour la recherche et le motion) et rend un résumé
+  court au Lead.
+- **Workflows** (`workflows/*.js`) : scripts pour l'outil Workflow, lancés seulement avec l'accord de
+  l'utilisateur. `design-review.js` parallélise la relecture (lecture seule) ; `design-build.js` enchaîne
+  construction, relecture et correction écran par écran, sans jamais deux écritures Figma simultanées.
+
+```
+Pilote ──► design-lead (agent principal, skill design-team) ──► design-ux-researcher ──► checkpoint 1
+                     │            design-ds-architect  ──► checkpoint 2
+                     ├── workflow design-build : [ui-designer → qa → corrections]×écran → motion-designer
+                     └── workflow design-review : 5 × design-qa ∥ → contradicteurs → 05-review.md
+```

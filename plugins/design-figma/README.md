@@ -35,7 +35,8 @@ Points forts :
 - **Convention de nommage Decade** (`naming-conventions.md`) : un même nom de la variable Figma à la classe CSS ; tokens `famille/rôle/variante/état`, calques de composant nommés qui deviennent éléments BEM, classes de module ou slots Tailwind ; contrôle automatique dans le rapport du kit.
 - **Kit design system prêt pour le code**, généré depuis Figma et inspiré de Claude Design : `tokens.css`, squelettes de code selon l'**architecture CSS** du projet (**BEM + ITCSS**, standard Decade ; Tailwind ; CSS Modules), types TypeScript des composants, contrat `components.json`, fiches composants, format DTCG, rapport de synchronisation. Publication possible comme design system navigable sur claude.ai.
 - **Navigation native dans Figma** (`file-structure.md`) : couverture, séparateurs de pages, une page par famille de composants avec une section par composant, écrans rangés en sections par parcours ; aucun sommaire à liens à entretenir ; contrôle automatique (`audit-structure.js`).
-- **Contrat de handoff en 16 points**, aligné sur ce que lit figma-to-code.
+- **Polices et RGPD** (`privacy-and-fonts.md`) : polices sous licence web et auto-hébergées (jamais Google Fonts ni Adobe Fonts chargés depuis leurs serveurs), bandeau et préférences cookies conformes à la CNIL, contenus tiers sous consentement, consentements distincts dans les formulaires, mentions d'information, « Mes données » dans l'espace client ; vérifiés en revue.
+- **Contrat de handoff en 17 points**, aligné sur ce que lit figma-to-code.
 - **Icônes Lucide par défaut**, sous licence ISC compatible avec un usage commercial. Elles sont nommées
   comme dans `lucide-react`, ce qui évite l'export SVG côté code.
 - **Vous gardez la main** : un checkpoint après la recherche, le choix de la direction visuelle et une
@@ -56,10 +57,18 @@ Points forts :
 | Script | `audit-handoff.js` | Audit structurel du fichier Figma, en lecture seule |
 | Script | `export-design-system.js` et `build-ds-kit.py` | Kit design system : export Figma, puis génération des tokens CSS, des squelettes BEM + ITCSS, Tailwind ou CSS Modules, des types et des fiches composants, contrôle du nommage |
 | Script | `lucide.py` et `import-lucide.js` | Icônes **Lucide** par défaut (licence ISC) : recherche, récupération et création des composants `icon/<nom>` dans Figma |
+| Agent | `design-lead` | Lead design (orchestrateur) : brief, délégation, checkpoints, handoff ; à lancer comme agent principal (`claude --agent design-figma:design-lead`) |
+| Agent | `design-ux-researcher` | UX Researcher : recherche, parcours, inventaire (sans Figma) |
+| Agent | `design-ds-architect` | Design System Architect : directions, variables, styles, composants, kit |
+| Agent | `design-ui-designer` | UI Designer : écrans, états, breakpoints, exports |
+| Agent | `design-motion-designer` | Motion & Interaction Designer : prototype et animations |
+| Agent | `design-qa` | Design QA indépendant, en lecture seule |
+| Workflow | `design-review.js` | Revue en 6 dimensions parallèles (dont la conformité légale), vérification contradictoire, `05-review.md` |
+| Workflow | `design-build.js` | Écrans construits, relus et corrigés un par un, puis prototype |
 | Modèles | brief, état partagé, handoff, prompt des sous-agents | Fichiers de travail standardisés |
 
-Le plugin n'embarque pas d'agents dédiés, de hooks ni de serveur MCP propre : il s'appuie sur le
-connecteur Figma de votre compte.
+Le plugin embarque 6 agents (`agents/`, dont l'orchestrateur `design-lead`) et 2 workflows (`workflows/`, à lancer avec l'outil Workflow et
+votre accord). Il n'a ni hook ni serveur MCP propre : il s'appuie sur le connecteur Figma de votre compte.
 
 ---
 

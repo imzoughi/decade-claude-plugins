@@ -94,7 +94,7 @@ Typo et Couleur du tour 5.
 | Fonctions | Quelles fonctionnalités spécifiques faut-il prévoir ? | Avis clients · Liste d'envies · Personnalisation ou configurateur · Click & collect ou retrait en magasin | multiple (Autre : abonnement, prix B2B, marketplace…) |
 | Code | Qu'existe-t-il côté code ? | Thème de la plateforme existant · Repo avec des tokens existants (lien dans Autre) · Rien, nouveau projet | unique |
 
-## Tour 7b : la technique de style
+## Tour 7b : la technique de style, les polices et le consentement
 
 Un appel AskUserQuestion à part. La question « Socle » n'est posée que si la plateforme est Headless
 React.
@@ -102,6 +102,8 @@ React.
 | En-tête | Question | Options | Sélection |
 |---|---|---|---|
 | Styles | Quelle architecture CSS le projet utilise-t-il ? | BEM + ITCSS, standard Decade (Recommandé) · Tailwind CSS · CSS Modules · À définir par l'équipe de développement | unique |
+| Polices | D'où viennent les polices en production ? | Police libre auto-hébergée (Recommandé) · Police de marque, licence web à confirmer · Service en ligne (Adobe Fonts, Monotype), à valider RGPD | unique |
+| Cookies | Quel outil gère le consentement aux cookies ? | À dessiner selon les règles CNIL (Recommandé) · Plateforme existante (Didomi, Axeptio, OneTrust…), à reprendre telle quelle · À définir | unique |
 | Socle | Proposer Base UI comme socle de composants (évolution prévue après la v1) ? | Le proposer au client · Pas pour ce projet · shadcn/ui sur Base UI | unique (Headless React uniquement) |
 
 **BEM + ITCSS est le standard Decade ; Tailwind et CSS Modules sont des options.** La réponse fixe le

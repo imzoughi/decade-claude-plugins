@@ -2,7 +2,7 @@
 name: design-team
 description: "Ce skill s'utilise quand l'utilisateur demande de « lancer l'équipe design », de « créer un design Figma de A à Z », de « designer une page / un écran / une landing dans Figma », ou de produire un design prêt pour figma-to-code. Il orchestre une équipe d'agents (recherche UX, design system, UI, motion et prototype, QA) qui livre un fichier Figma professionnel, accessible (WCAG 2.2 AA / RGAA), décliné aux 7 breakpoints standard, exportable en retina, prototypé et prêt à coder.\n"
 metadata:
-  version: "0.8.0"
+  version: "0.11.0"
 ---
 
 # Équipe design : orchestrateur (Lead design)
@@ -17,20 +17,32 @@ un fichier Figma conforme au **contrat de handoff** (`references/handoff-contrac
 plateforme. Transmettre son chemin absolu à chaque agent. Seule exception : un brief explicitement
 non e-commerce.
 
+**Polices et RGPD** : `references/privacy-and-fonts.md` s'applique à **tout** projet (licence et
+auto-hébergement des polices, bandeau et préférences cookies, contenus tiers sous consentement,
+consentements des formulaires, mentions d'information, « Mes données »). Transmettre son chemin absolu
+à chaque agent, comme le référentiel e-commerce.
+
 Chaque rôle travaille dans son propre contexte, avec une seule responsabilité et un livrable écrit. Les
 frontières entre disciplines créent une friction utile, et les fichiers intermédiaires évitent de perdre
 le travail.
 
 ## Équipe
 
-| Agent | Skill à charger | Livrable | Écrit dans Figma |
-|---|---|---|---|
-| UX Researcher | `ux-research-agent` | `01-ux-research.md` | Non |
-| Design System Architect | `figma-design-agent`, mode **system** | variables, styles, composants + `02-design-system.md` | Oui |
-| UI Designer | `figma-design-agent`, mode **screens** | écrans aux 7 breakpoints, états, annotations a11y, exports retina + `03-ui-screens.md` | Oui |
-| Motion & Interaction Designer | `figma-design-agent`, mode **motion** | composants interactifs, prototype, animations + `03b-motion.md` | Oui |
-| Design QA | `figma-design-agent`, mode **review** | critique /40, audit WCAG/RGAA + `05-review.md` | Non |
-| Lead (soi) | ce skill | brief, arbitrages, checkpoints, `04-handoff.md` | Lecture seule |
+| Rôle | Agent du plugin (`subagent_type`) | Skill préchargé | Livrable | Écrit dans Figma |
+|---|---|---|---|---|
+| UX Researcher | `design-figma:design-ux-researcher` | `ux-research-agent` | `01-ux-research.md` | Non |
+| Design System Architect | `design-figma:design-ds-architect` | `figma-design-agent`, mode **system** | variables, styles, composants + `02-design-system.md` | Oui |
+| UI Designer | `design-figma:design-ui-designer` | `figma-design-agent`, mode **screens** | écrans aux 7 breakpoints, états, annotations a11y, exports retina + `03-ui-screens.md` | Oui |
+| Motion & Interaction Designer | `design-figma:design-motion-designer` | `figma-design-agent`, mode **motion** | composants interactifs, prototype, animations + `03b-motion.md` | Oui |
+| Design QA | `design-figma:design-qa` | `figma-design-agent`, mode **review**, `design-review` | critique /40, audit WCAG/RGAA + `05-review.md` | Non (lecture seule) |
+| Lead (soi) | `design-figma:design-lead` comme agent principal, ou la session principale | ce skill | brief, arbitrages, checkpoints, `04-handoff.md` | Lecture seule |
+
+**Orchestrateur** : l'agent `design-lead` porte ce rôle de Lead. Il se lance comme agent principal de la
+session (`claude --agent design-figma:design-lead`) : un sous-agent ne peut pas en lancer d'autres. Sans lui,
+la session principale suit ce skill et joue le Lead.
+
+Les agents sont définis dans `agents/` à la racine du plugin (rôle, modèle, outils, skill préchargé, format du
+résumé rendu au Lead). Le brief (`design-brief`) reste dans la session principale : il pose des questions au pilote.
 
 Dans un plugin, le nom complet des skills peut être préfixé (`design-figma:ux-research-agent`).
 Utiliser le nom tel qu'il apparaît dans la liste des skills disponibles.
@@ -145,7 +157,7 @@ essaie.
 ### Phase 4 : Revue indépendante
 
 Lancer un Design QA **neuf** (mode review), qui n'a pas conçu les écrans. Lui transmettre le chemin
-absolu de `references/handoff-contract.md`.
+absolu de `references/handoff-contract.md` et de `references/privacy-and-fonts.md`.
 
 **Seuil de livraison** :
 
@@ -178,13 +190,34 @@ les node IDs. Le QA ne corrige jamais lui-même. Ensuite, relancer un QA ciblé 
 
 ## Lancer les sous-agents
 
-- Utiliser l'outil Agent (type `general-purpose`) avec `templates/subagent-prompt.md`, complété avec :
-  - le contexte métier (un sous-agent démarre sans aucun contexte) ;
-  - les chemins absolus du dossier de travail et des références utiles ;
-  - le fileKey et le sessionId.
+- Utiliser l'outil Agent avec le `subagent_type` du rôle (tableau « Équipe »). Si les agents du plugin ne
+  sont pas listés (plugin installé sans eux), utiliser `general-purpose` avec `templates/subagent-prompt.md`
+  et le skill du rôle.
+- Le prompt contient toujours : le contexte métier (un sous-agent démarre sans contexte), les chemins
+  absolus du dossier de travail, de `design-state.md`, `00-brief.md`, du référentiel e-commerce et du
+  contrat de handoff, le fileKey et le sessionId, et la tâche précise (écran, liste de corrections avec
+  node IDs).
+- Écritures Figma : un seul agent à la fois (system, screens ou motion). Les agents en lecture seule
+  (UX Researcher, Design QA) peuvent tourner en parallèle d'eux ou entre eux.
 - Le message final d'un sous-agent revient au Lead et non à l'utilisateur : en relayer l'essentiel.
 - Si l'outil Agent n'est pas disponible, jouer les rôles soi-même l'un après l'autre en chargeant
   chaque skill de rôle, avec les mêmes fichiers et les mêmes checkpoints.
+
+## Workflows multi-agents
+
+Deux scripts du dossier `workflows/` du plugin orchestrent les agents de façon déterministe avec l'outil
+**Workflow**. Ils ne se lancent qu'avec l'accord explicite de l'utilisateur (« lance le workflow », mode
+ultracode), car ils consomment beaucoup de tokens. Passer le chemin du script en `scriptPath` et les
+paramètres en `args`.
+
+| Workflow | Quand | Ce qu'il fait | `args` |
+|---|---|---|---|
+| `design-review.js` | phase 4, ou relecture complète avant livraison | 5 Design QA en parallèle (UX, visuel, accessibilité, conformité DS avec les scripts d'audit, handoff), 2 contradicteurs par constat P0 ou P1, puis `05-review.md` et la liste des corrections par rôle | `workdir`, `fileKey`, `sessionId`, `scope`, `contract`, `playbook` |
+| `design-build.js` | phases 3 et 3b, après validation du brief, de la recherche et du design system | pour chaque écran, l'un après l'autre : construire (UI Designer), relire (QA), corriger (2 boucles au plus, corrections DS confiées au DS Architect), puis prototyper les parcours | `workdir`, `fileKey`, `sessionId`, `breakpoints`, `screens[]` (`name`, `section`, `brief`), `flows[]` |
+
+Les checkpoints avec le pilote restent dans la session principale : un workflow ne pose pas de question.
+Lancer `design-build.js` seulement après les checkpoints 1 et 2, puis présenter son résultat (écrans
+réussis, constats restants à arbitrer) avant `design-review.js`.
 
 ## Règles
 
@@ -198,8 +231,10 @@ les node IDs. Le QA ne corrige jamais lui-même. Ensuite, relancer un QA ciblé 
 
 ## Ressources
 
-- `references/handoff-contract.md` : les 16 points exigés avant toute livraison.
+- `references/handoff-contract.md` : les 17 points exigés avant toute livraison.
 - `references/ecommerce-playbook.md` : le référentiel e-commerce Decade, appliqué par défaut.
+- `references/privacy-and-fonts.md` : polices (licence, auto-hébergement, performance) et RGPD dans les
+  écrans (cookies, contenus tiers, formulaires, droits), avec la checklist de revue.
 - `templates/design-state.md`, `templates/04-handoff.md` : modèles des fichiers partagés. Le brief
   (`00-brief.md`) est produit par le skill `design-brief`.
 - `templates/subagent-prompt.md` : prompt type de chaque rôle.

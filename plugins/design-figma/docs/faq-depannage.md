@@ -42,6 +42,20 @@ correction. Pour aller plus vite :
 - passez en mode Auto ;
 - réutilisez un design system existant.
 
+**`design-lead` dit qu'il ne peut pas lancer les autres agents.**
+Il a été lancé comme sous-agent (par exemple avec `@design-lead`), et un sous-agent ne peut pas en
+lancer d'autres. Relancez la session avec `claude --agent design-figma:design-lead`, ou demandez « Lance
+l'équipe design » dans une session normale : le skill `design-team` enchaîne alors les rôles.
+
+**Les agents `design-*` n'apparaissent pas.**
+Vérifiez la version du plugin (0.10.0 ou plus) avec `/plugin`, puis mettez-le à jour et relancez
+`claude`. Les agents sont listés par `/agents`.
+
+**Un workflow consomme trop.**
+`design-review` lance 6 relecteurs et 2 contradicteurs par constat grave ; `design-build` lance au moins
+2 agents par écran. Réduisez le périmètre (une section, deux largeurs) ou faites la revue avec le skill
+`design-review`, qui n'utilise qu'un agent.
+
 **La session s'est interrompue.**
 Demandez « Reprends le projet design <nom> ». Claude relit `design-state.md` (phase en cours, node IDs)
 et repart de la dernière étape terminée.
@@ -149,3 +163,18 @@ python3 palette.py check paires.json                    # lot de paires (code re
 **`audit-handoff.js` signale beaucoup de `unboundFills`.**
 Des couleurs ont été posées en dur au lieu d'être liées à une variable. Demandez : « Lie toutes les
 couleurs en dur aux variables du design system. »
+
+## Polices et RGPD
+
+**Peut-on utiliser Google Fonts ?**
+Oui pour la police, non pour le chargement depuis les serveurs de Google : le navigateur leur transmet
+l'adresse IP du visiteur. Les fichiers sont téléchargés et servis par le site (auto-hébergement). Les
+polices sous licence OFL le permettent. Détail : `privacy-and-fonts.md`.
+
+**Le client a déjà un outil de consentement (Didomi, Axeptio, OneTrust…).**
+Dites-le au brief (tour 7b) : son bandeau est repris tel quel dans les maquettes, et seuls les substituts
+des contenus tiers et le lien du pied de page sont dessinés.
+
+**Qui valide les textes légaux (mentions, politique de confidentialité) ?**
+Le juriste ou le DPO du client. Les maquettes proposent des textes de travail, signalés « à valider » dans
+`04-handoff.md` ; le plugin ne donne pas d'avis juridique.
