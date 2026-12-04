@@ -60,7 +60,7 @@ function storyIndex(): { entries: Entry[] } | null {
   }
 }
 
-const bp = (config().breakpoints ?? [375, 1280]).slice().sort((a, b) => a - b);
+const bp = (config().breakpoints ?? [375, 768, 1024, 1440]).slice().sort((a, b) => a - b);
 const LARGEURS = [...new Set([bp[0], bp[bp.length - 1]])];
 const THEMES = ['light', 'dark'];
 const index = storyIndex();

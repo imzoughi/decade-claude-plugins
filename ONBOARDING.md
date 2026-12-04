@@ -167,7 +167,7 @@ Puis `/exit`, relance `claude` et tape `/plugin` : **decade-front** doit appara�
 
 #### Mettre à jour le plugin
 
-Version actuelle : **1.8.10** (`/plugin` affiche la version installée).
+Version actuelle : **1.9.0** (`/plugin` affiche la version installée).
 
 
 Quand tu reçois une nouvelle version :
@@ -186,7 +186,7 @@ Quand tu reçois une nouvelle version :
 
 > Claude Code garde une copie du plugin en cache, rangée par **numéro de version**. Si le numéro n’a pas changé, il ne relit rien : la version est montée à chaque livraison du plugin. En cas de doute (ou d’erreur « Duplicate hooks file detected »), voir le Dépannage.
 
-#### Quoi de neuf (1.8.2 à 1.8.10)
+#### Quoi de neuf (1.8.2 à 1.9.0)
 
 | Version | Ce qui change pour toi |
 | --- | --- |
@@ -199,6 +199,7 @@ Quand tu reçois une nouvelle version :
 | 1.8.8 | La boucle des pages ne mesure plus que la page vérifiée (`npm run perf:page -- <page>`), au lieu de tout le site : nettement plus rapide. Les seuils sont vérifiés sur le passage médian des 3 mesures. |
 | 1.8.9 | Mise à jour des projets déjà démarrés vérifiée sur un vrai projet : adresses propres au projet dans `performance.routes` (plus de page 404 mesurée), `npm run lint` ne bloque plus sur la configuration Lighthouse, serveur de mesure compressé comme l’hébergement réel (le poids du JavaScript n’est plus doublé), colonne « Appareil » aussi dans le portail HTML, `npm run test:ui` ne rejoue plus toutes les stories, plus de faux défaut de contraste pendant un changement de thème. |
 | 1.8.10 | Le plugin s’importe dans Cowork (Customize → Plugins → Upload plugin) : le modèle de la page composant du portail Next.js est rangé sous `composants/_id_/` (Cowork refuse les crochets dans un zip) et se recopie dans le projet sous `composants/[id]/`. Rien ne change pour les projets existants. |
+| 1.9.0 | **Audit outillé** : avant de noter la grille A, l’auditeur lance un contrôle automatique du Figma en lecture seule (`audit-figma.js` via `use_figma`) et un calcul des contrastes (`contraste.mjs`) ; leurs rapports servent de preuves (`audit/controle-outille-AAAA-MM-JJ.json`). Critères de la grille A précisés (variables avec code syntax web, auto-layout sans groupes ni spacers, états e-commerce, annotations Dev Mode, page Handoff, images 2×). Breakpoints par défaut des nouveaux projets : 375, 768, **1024**, 1440. Il faut le serveur Figma distant et, de préférence, le plugin officiel Figma (skill `figma-use`) ; sans eux, l’audit se fait comme avant et le signale. |
 
 #### Claude Design : fin du site séparé le 14 décembre 2026
 

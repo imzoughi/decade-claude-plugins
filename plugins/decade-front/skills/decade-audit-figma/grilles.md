@@ -7,18 +7,25 @@ Deux scores sur 100 : **A — intégrabilité** (peut-on intégrer ce fichier ?)
 Note chaque critère : 0 = absent ou inutilisable, 1 = partiel, 2 = conforme.
 Score = somme(note × poids) / 2. Poids total = 100 par grille.
 
-| # | Critère | Poids | Bloquant | Conforme (2) si… |
-| --- | --- | --- | --- | --- |
-| 1 | Tokens / styles | 15 | oui | couleurs, typos, espacements, rayons, ombres en styles ou variables nommées ; pas de valeurs sauvages |
-| 2 | Composants | 15 | oui | éléments répétés en composants avec variantes (taille, type), instances utilisées dans les écrans |
-| 3 | États | 10 | | survol, focus, actif, désactivé, erreur, chargement, vide pour boutons, champs, cartes, onglets |
-| 4 | Responsive | 15 | oui | au moins mobile et desktop pour chaque gabarit ; auto-layout ; règles de passage claires |
-| 5 | Accessibilité | 10 | | contraste ≥ 4,5:1, tailles de cible ≥ 44 px, focus dessiné, textes alternatifs prévus |
-| 6 | Nommage et structure | 10 | | pages, frames et calques nommés ; composants rangés ; pas de « Frame 123 » |
-| 7 | Contenus | 5 | | textes réalistes, cas longs et vides, images aux bons formats |
-| 8 | Interactions | 10 | | couches, menus, filtres, carrousels, modales prototypés ou annotés (y compris leurs animations) |
-| 9 | Assets | 5 | | logos et pictos exportables en SVG, images en haute définition, licences des polices |
-| 10 | Cohérence | 5 | | mêmes composants et espacements d’un écran à l’autre |
+| # | Critère | Poids | Bloquant | Conforme (2) si… | Contrôle outillé (`audit-figma.js`) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tokens / styles | 15 | oui | couleurs, typos, espacements, rayons en variables nommées par rôle, avec le **code syntax WEB** renseigné (`var(--…)`) ; ombres en **styles d'effet** ; styles de texte appliqués **sans surcharge**, interlignage explicite (jamais « Auto ») ; pas de valeurs sauvages | `unboundFills`, `unboundTextFills`, `unboundSpacing`, `unboundRadius`, `unboundShadows`, `textWithoutStyle`, `textStyleOverrides`, `autoLineHeight`, `variablesWithoutCodeSyntax` |
+| 2 | Composants | 15 | oui | éléments répétés en composants avec variantes (taille, type), propriétés nommées comme du code (`variant`, `size`, jamais `Property 1`), instances utilisées dans les écrans, aucune instance détachée | `possibleDetachedInstances`, `variantPropsNotCodeLike` |
+| 3 | États | 10 | | survol, focus, actif, désactivé, erreur, chargement, vide pour boutons, champs, cartes, onglets ; pour un site marchand, **états e-commerce** : taille indisponible, stock limité, panier vide, code promo refusé, aucun résultat, chargement en squelettes | — (lecture des composants et des écrans) |
+| 4 | Responsive | 15 | oui | un frame par breakpoint du projet (`decade.config.json`, dont **1024**) pour chaque gabarit, avec une règle au-delà du plus grand (largeur max du contenu) ; auto-layout partout, **aucun Group de mise en page**, **aucun spacer**, Hug / Fill / Fixed volontaires, position absolue réservée aux superpositions ; **même structure et mêmes noms** d'un breakpoint à l'autre ; règles de passage annotées ; texte en Auto width / Auto height | `missingBreakpoints`, `structureMismatch`, `noAutoLayout`, `groupsInLayout`, `possibleSpacers`, `absoluteToReview`, `fixedHeightText` |
+| 5 | Accessibilité | 10 | | contraste ≥ 4,5:1 (3:1 grands textes et non-texte), zones cliquables ≥ 24 px et 44 px recommandés sur mobile, focus dessiné ; **annotations** : ordre des titres, ordre de focus, textes alternatifs, noms des boutons-icônes | `smallTargets`, `smallTouchTargets`, `annotations` ; contrastes : `scripts/contraste.mjs` |
+| 6 | Nommage et structure | 10 | | pages, frames et calques nommés sémantiquement ; composants rangés ; pas de « Frame 123 » ; **aucun calque masqué ou oublié** (anciennes versions sur une page Archive) ; pages longues **découpées en sections** ; une page **Handoff** qui regroupe les liens par section | `defaultNames`, `hiddenLayers`, `longFramesNotSectioned`, `noHandoffPage` |
+| 7 | Contenus | 5 | | textes réalistes, cas longs et vides (nom de produit sur 3 lignes, nombreuses tailles ou couleurs, prix barré, traductions), images aux bons formats | `loremIpsum` |
+| 8 | Interactions | 10 | | couches, menus, filtres, carrousels, modales prototypés ou **annotés en Dev Mode** (sticky, ouverture, images dynamiques), animations avec durée, courbe et version « mouvement réduit », pause sur tout défilement automatique | `annotations`, `noAnnotations` |
+| 9 | Assets | 5 | | logos et pictos exportables en SVG (icônes en composants aplatis), photos sources **au moins 2× la taille d'affichage**, **aucune capture d'interface collée en image**, licences web des polices | `lowResImages`, `possibleUiScreenshots` |
+| 10 | Cohérence | 5 | | mêmes composants et espacements d'un écran à l'autre | — |
+
+### Utiliser le contrôle outillé
+
+- Un compteur à 0 sur toutes les catégories d'un critère est une **preuve** pour la note 2 (avec le rapport en annexe).
+- Un écart détecté baisse la note : quelques cas isolés → 1 ; un usage généralisé → 0. Citer 2 ou 3 node IDs des `samples` comme preuve.
+- Les catégories `possible…` et `…ToReview` sont des soupçons : les confirmer sur capture (`get_screenshot`) avant de noter.
+- Chaque écart confirmé donne une ligne de `retours-agence.md` : `groupsInLayout`, `possibleSpacers`, `hiddenLayers`, `unbound*`, `variablesWithoutCodeSyntax`, `missingBreakpoints`, `structureMismatch` et `possibleUiScreenshots` confirmés sont **Majeurs** ; `textStyleOverrides`, `autoLineHeight`, `defaultNames` et `noHandoffPage` sont **Mineurs**.
 
 ## Grille B — Qualité UI/UX (règles impeccable + ui-ux-pro-max)
 

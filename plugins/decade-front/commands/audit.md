@@ -4,7 +4,7 @@ allowed-tools: Read, Glob, Grep, Agent, Task, Bash(node *chiffrage.mjs*)
 argument-hint: [lien Figma]
 ---
 **Entrées :** Figma de l’agence · decade.config.json · BRIEF.md
-**Sorties :** audit/audit-AAAA-MM-JJ.md (scores, décision) · audit/retours-agence.md · design/pack/ux-corrections.md si affinage · design/figma-snapshot.json · audit/chiffrage-inventaire.json · audit/chiffrage.md
+**Sorties :** audit/audit-AAAA-MM-JJ.md (scores, décision) · audit/controle-outille-AAAA-MM-JJ.json · audit/retours-agence.md · design/pack/ux-corrections.md si affinage · design/figma-snapshot.json · audit/chiffrage-inventaire.json · audit/chiffrage.md
 
 Délègue au sous-agent **decade-auditeur** l’audit du Figma ($ARGUMENTS, sinon `figma` dans `decade.config.json`).
 Il écrit aussi la photo du Figma `design/figma-snapshot.json` (skill `decade-regles-or`), point de départ des futures mises à jour, et l’inventaire du chiffrage `audit/chiffrage-inventaire.json` (skill `decade-chiffrage` : une classe S, M, L ou XL par composant et par page, et les dépendances externes).
