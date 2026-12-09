@@ -69,6 +69,10 @@ variables Figma reprennent leurs noms, et les écarts sont remontés au Lead.
 | Propriétés | Nommées comme les futures props : `Variant`, `Size`, `State`, `Tone`, plus des booléens en `Has …` / `Show …` | `Variant=Primary, Size=M, State=Hover` |
 | Options | Un mot simple, sans espace | `Primary`, `Secondary`, `S`, `M`, `L`, `Disabled` |
 | **Calques internes = anatomie** | Les calques nommés d'un composant sont ses **parties** : en minuscules et kebab-case, uniques dans le composant, sans « Frame 12 ». Ils deviennent les éléments BEM, les classes de CSS Modules ou les slots Tailwind. | `label`, `icon`, `price`, `price-reference`, `badge`, `media`, `actions` |
+| Appareil | Jamais de préfixe `D-` / `M-` qui dédouble un composant. Anatomie identique : un seul composant responsive (auto-layout). Anatomie différente : une propriété `Viewport=Mobile\|Desktop` dans le même jeu | `Header` avec `Viewport=Mobile` |
+| États métier | Une propriété par axe, nommée d'après son rôle, jamais d'après le composant ni `Property 1` ; options sans espace, en anglais | `Availability=Available\|Low\|SoldOut`, `Surface=Solid\|Transparent`, `Tone=Default\|Inverse` |
+| Booléens | `Show …` pour un calque affiché, `Has …` pour une capacité ; un seul booléen par élément, jamais deux qui ne diffèrent que par la casse | `Show Badge`, `Has Video Control` |
+| Documentation | Composants de planche préfixés `Doc /`, hors kit | `Doc / Header`, `Doc / Swatch` |
 | Icônes | `icon/<nom-lucide>` | `icon/shopping-cart` |
 | Sections d'écran | kebab-case, sémantique | `header`, `product-grid`, `footer` |
 
@@ -179,6 +183,15 @@ Même composant pour les trois profils : **Product Card**, avec `Variant=Default
 - majuscules ou espaces ;
 - plus de 4 niveaux ;
 - calque de composant non nommé ou dupliqué.
+
+`scripts/audit-components.js` (lecture seule, à passer à `use_figma`) vérifie l'API des composants
+dans Figma, y compris sur un fichier hors pipeline (`CONFIG.pageId`) :
+
+- `genericPropertyNames` (`Property 1`), `genericVariantValues` (`Frame 123`, `Variant3`) ;
+- `propertyNamedAfterComponent`, `caseDuplicateProperties`, `duplicateComponentNames` ;
+- `devicePrefixedComponents` (`D-` / `M-`) ;
+- `interactiveWithoutState`, `interactiveWithoutFocus` ;
+- `missingDescriptions`, `tooManyVariants`, `smallTextStyles`.
 
 Un nom non conforme est un **P2**. Il devient un **P1** s'il casse la correspondance avec le code :
 collision ou nom de code deviné.

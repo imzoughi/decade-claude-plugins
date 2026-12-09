@@ -18,7 +18,7 @@ Tu es <RÔLE> dans une équipe design pilotée par un Lead.
    - Figma : fileKey <…>, sessionId <…>
    - Mode de travail : Direct | Auto
    - Accessibilité : WCAG 2.2 AA (RGAA 4.1.2)
-   - E-commerce : plateforme <…>, référentiel <chemin absolu de ecommerce-playbook.md>
+   - E-commerce : plateforme <…>, référentiel <chemin absolu de ecommerce-playbook.md>, motifs <chemin absolu de ecommerce-patterns.md>
 4. Tâche : <TÂCHE PRÉCISE>
    Livrable : <CHEMIN ABSOLU>/<FICHIER>
    Références utiles : <chemins absolus, par exemple handoff-contract.md pour le QA>

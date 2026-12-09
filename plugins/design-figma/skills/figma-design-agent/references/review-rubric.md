@@ -9,7 +9,10 @@ Juger sans complaisance un travail que l'on n'a pas conçu. Travailler en lectur
 2. `get_metadata` de la page `Écrans` et des pages `Composants · <Famille>`, puis
    `scripts/audit-structure.js` (structure native du fichier, `file-structure.md`).
 3. `get_variable_defs` sur le frame Laptop L.
-4. `use_figma` avec `scripts/audit-handoff.js`, en lecture seule et après avoir chargé `figma-use`.
+4. `use_figma` avec `scripts/audit-handoff.js`, puis `scripts/audit-components.js` (une page
+   `Composants · <Famille>` par appel), en lecture seule et après avoir chargé `figma-use`. Pour un
+   fichier hors pipeline, renseigner `CONFIG.pageId` dans les deux scripts (`get_metadata` sans nodeId
+   liste les pages).
 5. `python3 scripts/palette.py check <paires.json>` sur toutes les paires texte/fond et non-texte
    relevées.
 
@@ -80,7 +83,15 @@ Si le projet est marchand, vérifier le référentiel e-commerce (`ecommerce-pla
 - prix de référence affiché pour les réductions (Omnibus) ;
 - bandeau cookies conforme à la CNIL ;
 - bouton final de commande explicite ;
-- contraintes de la plateforme respectées.
+- contraintes de la plateforme respectées (tunnel natif dessiné dans son anatomie) ;
+- micro-parcours complets jusqu'à leur état final (ajout rapide, ajouté au panier, guide des tailles,
+  alerte de stock, filtres actifs) et premier écran `Above-the-fold` des PDP sur Mobile M
+  (`ecommerce-patterns.md` §1 et §4, skill `design-team`) ;
+- états métier en propriétés de composant, pas en calques masqués ni en copies (§2) ;
+- un gabarit de PDP par typologie de produit du catalogue (§3).
+
+Un micro-parcours sans état final, ou une PDP dont le premier écran mobile ne montre pas le prix, la
+variante et l'ajout au panier, est un **P1**.
 
 Polices et RGPD, pour tout projet : checklist § 6 de `privacy-and-fonts.md` (skill `design-team`,
 chemin transmis par le Lead) : licence et auto-hébergement des polices, bandeau et préférences cookies,
@@ -104,6 +115,14 @@ Vérifier :
 - **structure du fichier** : `scripts/audit-structure.js` renvoie `ok: true` (ordre des pages et
   séparateurs, une page par famille, une section par composant, écrans en sections par parcours,
   aucun calque de navigation à liens ; `file-structure.md`).
+
+- **API des composants** (`audit-components.js`) :
+  - `interactiveWithoutFocus` est un **P0** (WCAG 2.4.7) ;
+  - `interactiveWithoutState`, `genericVariantValues`, `caseDuplicateProperties` et
+    `duplicateComponentNames` sont des **P1** (props ou composants devinés ou en collision dans le code) ;
+  - `genericPropertyNames`, `propertyNamedAfterComponent`, `devicePrefixedComponents`,
+    `missingDescriptions`, `tooManyVariants` et `smallTextStyles` sont des **P2**, regroupés en un
+    constat systémique avec leur nombre.
 
 - **structure des calques** (`audit-handoff.js`) : aucun `groupsInLayout`, `hiddenLayers`,
   `possibleSpacers`, `unboundSpacing`, `unboundRadius`, `unboundShadows`, `textStyleOverrides` ni `autoLineHeight` ;

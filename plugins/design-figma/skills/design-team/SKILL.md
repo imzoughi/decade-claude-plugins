@@ -14,7 +14,8 @@ un fichier Figma conforme au **contrat de handoff** (`references/handoff-contrac
 
 **Decade est spécialiste du e-commerce.** `references/ecommerce-playbook.md` s'applique par défaut :
 écrans types, composants, états, règles UX, règles légales (Omnibus, CNIL, EAA) et contraintes de
-plateforme. Transmettre son chemin absolu à chaque agent. Seule exception : un brief explicitement
+plateforme. Transmettre son chemin absolu à chaque agent, avec celui de
+`references/ecommerce-patterns.md` (motifs Figma correspondants). Seule exception : un brief explicitement
 non e-commerce.
 
 **Polices et RGPD** : `references/privacy-and-fonts.md` s'applique à **tout** projet (licence et
@@ -233,6 +234,9 @@ réussis, constats restants à arbitrer) avant `design-review.js`.
 
 - `references/handoff-contract.md` : les 17 points exigés avant toute livraison.
 - `references/ecommerce-playbook.md` : le référentiel e-commerce Decade, appliqué par défaut.
+- `references/ecommerce-patterns.md` : comment le dessiner dans Figma (micro-parcours, états métier
+  en propriétés, PDP par typologie, premier écran, blocs configurables, tunnel natif, planches
+  documentées), d'après la revue Jacadi. Transmis avec le référentiel.
 - `references/privacy-and-fonts.md` : polices (licence, auto-hébergement, performance) et RGPD dans les
   écrans (cookies, contenus tiers, formulaires, droits), avec la checklist de revue.
 - `templates/design-state.md`, `templates/04-handoff.md` : modèles des fichiers partagés. Le brief

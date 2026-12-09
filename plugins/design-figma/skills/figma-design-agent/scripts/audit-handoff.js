@@ -1,7 +1,8 @@
 // audit-handoff.js : audit structurel en LECTURE SEULE pour le plugin design-figma.
 //
 // Usage : charger d'abord le skill figma-use, puis passer ce code tel quel dans le paramètre `code`
-// de `use_figma` (une page par appel). Le script ne modifie rien : il lit la page et renvoie un
+// de `use_figma` (une page par appel). Fichier hors pipeline : renseigner `CONFIG.pageId` (les noms de
+// frames sans « / <breakpoint> » sortent alors en `unknownBreakpointNames`, écart au contrat et non P0). Le script ne modifie rien : il lit la page et renvoie un
 // rapport JSON qui alimente les points 2, 3, 4, 6 à 9 et 11 du contrat de handoff.
 //
 // Contrôles de structure (0.9.0) : Groups dans la mise en page (groupsInLayout), calques masqués
@@ -16,6 +17,7 @@
 // et repère les instances probablement détachées.
 
 const CONFIG = {
+  pageId: "",            // fichier hors pipeline : ID de la page à auditer (prioritaire sur pageName)
   pageName: "Écrans",    // page à auditer (structure native : sections par parcours)
   legacyPageNames: ["Screens"],
   sampleSize: 15,        // nombre d'exemples renvoyés par catégorie
@@ -30,7 +32,8 @@ const CONFIG = {
   checkImageResolution: true,
 };
 
-const page = figma.root.children.find((p) => p.name === CONFIG.pageName)
+const page = (CONFIG.pageId ? await figma.getNodeByIdAsync(CONFIG.pageId) : null)
+  || figma.root.children.find((p) => p.name === CONFIG.pageName)
   || figma.root.children.find((p) => CONFIG.legacyPageNames.includes(p.name));
 if (!page) {
   return { error: `Page "${CONFIG.pageName}" introuvable`, pages: figma.root.children.map((p) => p.name) };

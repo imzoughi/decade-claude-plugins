@@ -23,8 +23,9 @@ par l'équipe `design-team` : maquette d'agence, fichier client, design interne.
    - le skill `figma-design-agent`, et suivre son **mode review** ;
    - les références `review-rubric.md`, `accessibility.md`, `quality-standards.md`,
      `breakpoints-retina.md` et `motion-prototyping.md` ;
-   - le contrat `handoff-contract.md` et le référentiel `ecommerce-playbook.md` du skill `design-team`.
-     Pour un site marchand, vérifier aussi les règles e-commerce et légales.
+   - le contrat `handoff-contract.md`, le référentiel `ecommerce-playbook.md` et ses motifs
+     `ecommerce-patterns.md` du skill `design-team`. Pour un site marchand, vérifier aussi les règles
+     e-commerce et légales, les micro-parcours et le premier écran des PDP.
    - Pour un fichier qui n'a pas de kit, proposer d'en générer un (`design-system-kit.md`) : il
      suffit que les variables et les composants existent.
 
@@ -35,6 +36,13 @@ par l'équipe `design-team` : maquette d'agence, fichier client, design interne.
      sauf si l'absence bloque l'implémentation (par exemple aucun breakpoint mobile).
    - **Fichier volumineux** : auditer en priorité les frames demandés et les composants qu'ils
      utilisent.
+   - **Scripts d'audit** : lister les pages avec `get_metadata` sans nodeId, puis renseigner
+     `CONFIG.pageId` dans `audit-handoff.js` et `audit-components.js` (lecture seule). Sur une page
+     très chargée, viser les sections d'écrans demandées avec des relevés ciblés plutôt que toute la
+     page.
+   - **Fichier riche en bonnes pratiques** : relever aussi ce que le fichier fait mieux que le plugin
+     (section « Points forts » de `05-review.md`) et, avec l'accord de l'utilisateur, le proposer
+     comme évolution du plugin (exemple : `ecommerce-patterns.md`, issu de la revue Jacadi).
 5. **Produire `05-review.md`** au format de `review-rubric.md`.
 6. **Restituer** dans le chat, en 8 lignes au plus :
    - le score et le verdict de livraison ;

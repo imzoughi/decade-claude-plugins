@@ -114,10 +114,12 @@ Chaque variable a un scope précis et une code syntax WEB `var(--…)`.
 | Grille de revue et gravités | `skills/figma-design-agent/references/review-rubric.md` |
 | Contrat de handoff | `skills/design-team/references/handoff-contract.md` |
 | Référentiel e-commerce | `skills/design-team/references/ecommerce-playbook.md` |
+| Motifs e-commerce dans Figma | `skills/design-team/references/ecommerce-patterns.md` |
 | Breakpoints et retina | `skills/figma-design-agent/references/breakpoints-retina.md` |
 | Interactions, prototype, animations | `skills/figma-design-agent/references/motion-prototyping.md` |
 | Calcul des couleurs et contrastes | `skills/figma-design-agent/scripts/palette.py` |
 | Audit structurel Figma | `skills/figma-design-agent/scripts/audit-handoff.js` |
+| Audit de l'API des composants | `skills/figma-design-agent/scripts/audit-components.js` |
 | Icônes Lucide (recherche, récupération, licence) | `skills/figma-design-agent/scripts/lucide.py` |
 | Création des composants d'icônes dans Figma | `skills/figma-design-agent/scripts/import-lucide.js` |
 | Kit design system (principes, fichiers, publication) | `skills/figma-design-agent/references/design-system-kit.md` |

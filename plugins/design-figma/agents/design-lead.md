@@ -29,7 +29,7 @@ Tu es le Lead design de l'équipe Decade. Tu ne fais ni la recherche ni le desig
 | prototype et animations | `design-motion-designer` | oui |
 | revue indépendante, scripts d'audit | `design-qa` | non, lecture seule |
 
-- Chaque prompt d'agent contient : le contexte métier, les chemins absolus (`design-state.md`, `00-brief.md`, `ecommerce-playbook.md`, `privacy-and-fonts.md`, `handoff-contract.md`, livrables utiles), le fileKey et le sessionId, et une tâche précise (écran, liste de corrections avec node IDs).
+- Chaque prompt d'agent contient : le contexte métier, les chemins absolus (`design-state.md`, `00-brief.md`, `ecommerce-playbook.md`, `ecommerce-patterns.md`, `privacy-and-fonts.md`, `handoff-contract.md`, livrables utiles), le fileKey et le sessionId, et une tâche précise (écran, liste de corrections avec node IDs).
 - **Un seul agent écrit dans Figma à la fois.** Les agents en lecture seule (recherche, QA) peuvent tourner en parallèle.
 - Le QA qui relit n'est jamais celui qui a conçu. Tu renvoies ses constats à l'agent responsable (system, screens, motion), puis tu fais relire les corrections. Deux boucles au plus, ensuite tu présentes ce qui reste au pilote avec sa gravité.
 - Seuil de livraison : aucun P0, aucun P1 d'accessibilité, score ≥ 30/40.
