@@ -7,7 +7,7 @@ Vous décrivez un besoin, par exemple « une landing page pour notre offre B2B �
 recherche UX, le design system, les écrans et un contrôle qualité indépendant. Elle livre un fichier
 Figma structuré pour que le plugin **figma-to-code** l'implémente sans approximation.
 
-Version 0.8.0, par Decade, agence spécialiste du e-commerce.
+Version 0.12.0, par Decade, agence spécialiste du e-commerce.
 
 ---
 
@@ -30,6 +30,7 @@ Points forts :
 - **Anti « IA générique »** : des standards de typographie, de couleur, d'espace et de rédaction
   inspirés de UI UX Pro Max et d'Impeccable (voir [CREDITS.md](CREDITS.md)).
 - **Spécialiste e-commerce** : référentiel Decade appliqué par défaut (écrans types PLP / PDP / panier / tunnel, composants, états, règles Baymard, obligations Omnibus, CNIL et EAA, contraintes de plateforme).
+- **Motifs e-commerce dans Figma** (`ecommerce-patterns.md`, d'après la revue Jacadi) : micro-parcours complets (ajout rapide, ajouté au panier, guide des tailles, alerte de stock, filtres), états métier en propriétés de composant, un gabarit de PDP par typologie de produit, premier écran et superpositions dans des frames à hauteur de viewport, blocs de page configurables, tunnel natif, planches documentées lisibles par le client.
 - **7 breakpoints standard et retina** : 4 mises en page conçues et 3 dérivées. Exports @2x et @3x, sans écrans dupliqués.
 - **Prototype et motion** : interactions, parcours cliquables et animations, avec une alternative en mouvement réduit.
 - **Convention de nommage Decade** (`naming-conventions.md`) : un même nom de la variable Figma à la classe CSS ; tokens `famille/rôle/variante/état`, calques de composant nommés qui deviennent éléments BEM, classes de module ou slots Tailwind ; contrôle automatique dans le rapport du kit.
@@ -55,6 +56,7 @@ Points forts :
 | Skill | `design-review` | Audit autonome d'un fichier Figma existant |
 | Script | `palette.py` | Gammes OKLCH, neutres teintés, contrastes WCAG (Python, sans dépendance) |
 | Script | `audit-handoff.js` | Audit structurel du fichier Figma, en lecture seule |
+| Script | `audit-components.js` | Audit de l'API des composants (propriétés, collisions, doublons par appareil, état Focus, descriptions), en lecture seule, y compris sur un fichier d'agence |
 | Script | `export-design-system.js` et `build-ds-kit.py` | Kit design system : export Figma, puis génération des tokens CSS, des squelettes BEM + ITCSS, Tailwind ou CSS Modules, des types et des fiches composants, contrôle du nommage |
 | Script | `lucide.py` et `import-lucide.js` | Icônes **Lucide** par défaut (licence ISC) : recherche, récupération et création des composants `icon/<nom>` dans Figma |
 | Agent | `design-lead` | Lead design (orchestrateur) : brief, délégation, checkpoints, handoff ; à lancer comme agent principal (`claude --agent design-figma:design-lead`) |

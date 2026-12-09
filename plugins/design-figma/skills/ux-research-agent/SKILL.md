@@ -22,7 +22,9 @@ du Design System Architect et de l'UI Designer. S'il est vague, tout ce qui suit
    donné par l'utilisateur.
 2. **Le référentiel e-commerce Decade** (`ecommerce-playbook.md` du skill `design-team`, chemin transmis
    par le Lead), qui s'applique par défaut. Partir de ses écrans types, composants et états pour
-   l'inventaire, et de ses règles UX et légales pour les exigences. Benchmarker des sites e-commerce
+   l'inventaire, et de ses règles UX et légales pour les exigences. Avec `ecommerce-patterns.md` (même
+   dossier), inventorier les micro-parcours et leurs états, les typologies de produit (un gabarit de PDP
+   chacune) et les blocs de page configurables. Benchmarker des sites e-commerce
    du même secteur et de la même plateforme.
 3. Toute donnée réelle fournie : verbatims, analytics (taux de conversion, abandon de panier, part du
    mobile), tickets du service client, comptes rendus d'atelier, spécifications, catalogue produit.

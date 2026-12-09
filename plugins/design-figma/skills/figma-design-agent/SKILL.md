@@ -2,7 +2,7 @@
 name: figma-design-agent
 description: "Ce skill s'utilise quand le skill design-team lance le Design System Architect (mode system), l'UI Designer (mode screens), le Motion & Interaction Designer (mode motion) ou le Design QA (mode review), ou quand l'utilisateur demande de « créer le design system dans Figma », de « construire les écrans dans Figma », de « faire le prototype / les animations » ou d'« auditer un design Figma ». Il produit dans Figma des tokens, des composants, des écrans aux 7 breakpoints standard, des exports retina et un prototype animé, accessibles (WCAG 2.2 AA / RGAA) et prêts pour figma-to-code.\n"
 metadata:
-  version: "0.8.0"
+  version: "0.12.0"
 ---
 
 # Figma Design Agent
@@ -32,6 +32,8 @@ Double objectif : une interface **de niveau professionnel** (et non l'esthétiqu
 | `scripts/audit-handoff.js` | screens, review | audit structurel en lecture seule à passer à `use_figma` |
 | `references/file-structure.md` | tous | **norme** de structure et de navigation native du fichier : ordre des pages et séparateurs, une page par famille de composants, une section par composant, écrans en sections par parcours, couverture, aucun calque de navigation à liens |
 | `scripts/audit-structure.js` | system, screens, review | contrôle en lecture seule de cette structure (`ok: true` attendu) |
+| `scripts/audit-components.js` | system, review | contrôle en lecture seule de l'API des composants : propriétés génériques, collisions, doublons par appareil, état Focus manquant, descriptions (fichier du pipeline ou hors pipeline avec `pageId`) |
+| `ecommerce-patterns.md` (skill `design-team`) | system, screens, review | motifs e-commerce : micro-parcours, états métier en propriétés, PDP par typologie, premier écran, blocs configurables, tunnel natif, planches documentées |
 | `scripts/lucide.py` | system, screens | recherche et récupération des icônes Lucide (npm `lucide-static`), mention de licence |
 | `scripts/import-lucide.js` | system | création des composants `icon/<nom>` dans Figma à passer à `use_figma` |
 | `references/naming-conventions.md` | system, screens, review | convention de nommage Decade : tokens `famille/rôle/variante/état`, composants, propriétés, calques d'anatomie, correspondance BEM + ITCSS, Tailwind et CSS Modules |
@@ -136,7 +138,9 @@ la première écriture dans Figma.
        classes de module ou les slots Tailwind.
 5. **Validation** : vérifier les comptes, les liaisons et les styles appliqués, puis faire une capture
    de chaque page `Composants · <Famille>`, lancer `scripts/audit-structure.js` (`ok: true` attendu)
-   et corriger.
+   et `scripts/audit-components.js` sur chaque page de famille (aucun constat P0 ou P1), et corriger.
+   Poser en tête de chaque page `Fondations` et `Composants · <Famille>` une instance de `Doc / Header`,
+   et documenter typographie et couleurs avec `Doc / Swatch` (`file-structure.md` §2b).
 6. **Kit design system** (`references/design-system-kit.md`) :
    - exporter avec `scripts/export-design-system.js`, puis générer avec `scripts/build-ds-kit.py` dans
      `design-team/<projet>/design-system/`, avec le profil fixé par le brief (`--profile bem-itcss`, standard Decade, ou
@@ -187,7 +191,10 @@ la première écriture dans Figma.
       redimensionner, contrôler, corriger.
    8. Dessiner les **états** sur les deux références (Mobile M et Laptop L) :
       `<Écran> / States / <breakpoint> / Empty | Loading | Error`. Ajouter
-      `<Écran> / States / Laptop L / Focus-walkthrough`.
+      `<Écran> / States / Laptop L / Focus-walkthrough`. Pour un projet marchand, ajouter le premier
+      écran (`Above-the-fold`) et chaque superposition (`Quick-add`, `Added-to-cart`, `Size-guide`,
+      `Sticky-ATC`…) dans des frames à hauteur de viewport (`breakpoints-retina.md`), rangés en
+      micro-parcours (`file-structure.md` §3, `ecommerce-patterns.md` §1).
    9. Poser les **annotations d'accessibilité** sur les deux références (`references/accessibility.md`
       §Annotations).
 3. **Vérification** :
@@ -226,7 +233,8 @@ d'un autre agent. Suivre `references/motion-prototyping.md` :
 ## Mode review : Design QA
 
 Suivre `references/review-rubric.md`. Travailler en lecture seule, à partir des captures, de
-`get_metadata`, de `get_variable_defs`, de `scripts/audit-handoff.js`, de `scripts/audit-structure.js`
+`get_metadata`, de `get_variable_defs`, de `scripts/audit-handoff.js`, de `scripts/audit-structure.js`,
+de `scripts/audit-components.js`
 et de `scripts/palette.py`.
 Vérifier le contrat de handoff à partir du chemin transmis par le Lead (`handoff-contract.md` du skill
 `design-team`). Vérifier aussi le kit design system : `sync-report.md` sans élément « À corriger » ni

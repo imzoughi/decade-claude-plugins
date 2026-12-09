@@ -39,6 +39,26 @@ Il y a 4 mises en page **conçues** (Mobile M, Tablet, Laptop, Laptop L) et 3 **
    `Focus-walkthrough` se fait sur Laptop L (navigation clavier).
 5. **Prototype** : sur les deux références (voir `motion-prototyping.md`).
 
+### Frames à hauteur de viewport
+
+Les frames d'écran ont une hauteur en *hug* (page entière). Deux cas demandent au contraire un frame
+**à la hauteur d'un écran réel**, sur les deux références :
+
+| Référence | Frame de viewport | Pourquoi |
+|---|---|---|
+| Mobile M | 375 × 667 | plus petit viewport mobile courant (barres du navigateur déduites) : pire cas du premier écran |
+| Laptop L | 1440 × 800 | viewport utile d'un portable 1440 une fois le navigateur ouvert |
+
+- **Premier écran** : `<Écran> / States / <breakpoint> / Above-the-fold`. Il prouve ce qui est
+  visible sans scroll (sur une PDP : prix, disponibilité, variante, ajout au panier).
+- **Superpositions** : tiroir, modale, bottom sheet, toast, barre d'achat fixe, header au retour de
+  scroll, nommés `<Écran> / States / <breakpoint> / <Situation>` (`Quick-add`, `Size-guide`,
+  `Sticky-ATC`…). La page reste visible derrière le voile (`overlay-scrim`), le panneau garde sa
+  largeur réelle et se positionne en absolu (`overlay-*`).
+
+Ces frames suivent la règle des états : export PNG @2x, comptés par `audit-handoff.js` dans
+`statesFrames`.
+
 ### Correspondance avec le code
 
 En CSS : media queries mobile-first `@media (min-width: …)` sur les valeurs ci-dessous, également

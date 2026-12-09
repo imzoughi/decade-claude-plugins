@@ -4,6 +4,10 @@ Decade est spécialiste du e-commerce. Ce référentiel s'applique **par défaut
 Seule exception : le brief indique explicitement un autre type de produit (dans ce cas, n'en garder que
 les règles générales). Le Lead transmet son chemin à tous les agents.
 
+Son complément opérationnel, `ecommerce-patterns.md` (même dossier), dit **comment** le dessiner
+dans Figma : micro-parcours, états métier en propriétés, gabarits de PDP par typologie, premier écran,
+blocs configurables, tunnel natif, planches de documentation. Le transmettre avec ce référentiel.
+
 ## 1. Écrans types et lots recommandés
 
 | Lot | Écrans | Remarques |
@@ -25,17 +29,29 @@ et accessibles) · `QuantityStepper` · `AddToCartButton` (états Loading et Add
 `CartLine` · `FilterPanel` · `SortSelect` · `Pagination` ou `LoadMore` · `Breadcrumb` ·
 `ProductGallery` (zoom, miniatures, vidéo) · `Rating` et `ReviewList` · `Reassurance` (livraison,
 retours, paiement sécurisé, service client) · `CheckoutStepper` · `AddressForm` · `ShippingMethod` ·
-`PaymentMethod` (logos officiels) · `PromoCodeField` · `OrderSummary` · `CookieBanner` · `CookiePreferences` · `ConsentPlaceholder` · `Toast`.
+`PaymentMethod` (logos officiels) · `PromoCodeField` · `OrderSummary` · `CookieBanner` · `CookiePreferences` · `ConsentPlaceholder` · `Toast` ·
+`SizeGuide` (tableau des mesures et conseil de taille) · `NotifyMeForm` (alerte de retour en stock) ·
+`QuickAdd` (choix de taille depuis la carte) · `StickyAddToCart` · `FreeShippingProgress` ·
+`MarketSelector` (pays, langue, devise) · `LookList` (compléter le look) · `LoyaltyBlock` (programme
+de fidélité dans le panier) · blocs de page configurables (`MediaPush`, `CategoryGrid`, `Story`,
+`SEOText`). Propriétés recommandées : `ecommerce-patterns.md` §2.
 
 ## 3. États propres au e-commerce (à dessiner)
 
-- **Produit** : en stock, stock limité, rupture (avec « M'alerter du retour en stock »), précommande,
-  variante indisponible.
+- **Produit** : en stock, stock limité (par taille : « Plus que 2 articles dans cette taille »),
+  rupture (avec « M'alerter du retour en stock » et sa confirmation), précommande, variante
+  indisponible, taille unique.
 - **Prix** : normal, promotion avec prix de référence, prix dégressif selon la quantité.
 - **Panier** : vide (avec suggestions), article ajouté (feedback, mini-panier), code promo valide ou
-  refusé, seuil de livraison gratuite (barre de progression).
-- **PLP / recherche** : chargement (squelettes), aucun résultat (suggestions, correction
-  orthographique), filtres sans résultat.
+  refusé, seuil de livraison gratuite (barre de progression en cours et atteinte), client non
+  connecté, connecté et membre du programme de fidélité.
+- **Global** : header plein, transparent sur un visuel et au retour de scroll ; sélecteur de marché.
+- **PLP / recherche** : chargement (squelettes), champ de recherche ouvert avant saisie (recherches
+  récentes, tendances), suggestions pendant la saisie, aucun résultat (suggestions, correction
+  orthographique), filtres sans résultat, filtres actifs (compteur sur le bouton fixe).
+
+Chaque interaction superposée (ajout rapide, ajouté au panier, guide des tailles, filtres, alerte de
+stock) se dessine comme un micro-parcours complet, mobile et desktop : `ecommerce-patterns.md` §1.
 - **Tunnel** : erreur de champ, erreur de paiement, adresse non reconnue, confirmation de commande.
 
 ## 4. Règles UX e-commerce
@@ -84,8 +100,12 @@ Commerce Cloud, headless… Ses contraintes s'appliquent au design.
 
 - **Tunnel natif** : souvent peu personnalisable. Par exemple, le checkout Shopify ne se modifie que
   dans les limites de Checkout Extensibility. Ne pas dessiner ce que la plateforme ne permet pas
-  d'implémenter, ou le signaler comme option sur mesure.
+  d'implémenter, ou le signaler comme option sur mesure. Dessiner alors l'anatomie native du tunnel et
+  n'en personnaliser que le branding : `ecommerce-patterns.md` §6.
 - **Thèmes à sections** (par exemple Shopify Online Store 2.0) : concevoir l'accueil et les landings
-  en sections réutilisables, configurables par le marchand.
+  en sections réutilisables, configurables par le marchand : une propriété de bloc = un réglage du
+  schéma de section (`ecommerce-patterns.md` §5).
+- **Catalogue varié** : un gabarit de PDP par typologie de produit (textile, chaussures, mobilier,
+  look), `ecommerce-patterns.md` §3.
 - **Données réelles** : catalogue, nombre de variantes, longueur des noms de produit, photos
   existantes. Les utiliser pour éprouver le design : nom très long, 12 couleurs, aucune photo.

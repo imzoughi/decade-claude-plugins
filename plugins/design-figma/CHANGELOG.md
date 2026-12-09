@@ -3,6 +3,47 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions en
 [SemVer](https://semver.org/lang/fr/).
 
+## [0.12.0] - 2026-12-09
+
+Bonnes pratiques tirées de la revue du fichier Jacadi (mode enfant, Shopify).
+
+### Ajouté
+- `skills/design-team/references/ecommerce-patterns.md` : comment dessiner dans Figma ce que demande
+  le référentiel e-commerce.
+  - Micro-parcours marchands en rangées d'états, mobile et desktop côte à côte : sélecteur de marché,
+    header au retour de scroll, recherche instantanée, filtres actifs, ajout rapide, ajouté au panier,
+    guide des tailles, alerte de retour en stock, compléter le look, panier selon le client.
+  - États métier en propriétés de composant (`Availability`, `Surface`, `Tone`, `Show …`, `Has …`).
+  - Un gabarit de PDP par typologie de produit (textile, chaussures, mobilier, look).
+  - Premier écran et superpositions dans des frames à hauteur de viewport.
+  - Écrans assemblés à partir de blocs configurables (réglages du schéma de section).
+  - Anatomie du tunnel natif Shopify et ce qui se personnalise.
+  - Planches documentées lisibles par le client (`Doc / Header`, `Doc / Swatch`, spécimens).
+  - Écarts relevés à ne pas reproduire.
+- `scripts/audit-components.js` : audit en lecture seule de l'API des composants (`Property 1`,
+  options `Frame N`, propriété au nom du composant, booléens en double par la casse, composants
+  homonymes, doublons `D-` / `M-`, composant interactif sans `State` ou sans Focus, descriptions
+  manquantes, plus de 30 variantes, styles de texte de moins de 12 px). Fonctionne sur un fichier
+  hors pipeline avec `CONFIG.pageId`. Testé sur le fichier Jacadi (226 composants).
+- `breakpoints-retina.md` : frames à hauteur de viewport (375 × 667, 1440 × 800) pour le premier
+  écran (`Above-the-fold`) et les superpositions.
+- `file-structure.md` : § 2b planches documentées ; micro-parcours en sections imbriquées.
+
+### Modifié
+- `audit-handoff.js` : option `CONFIG.pageId` pour les fichiers hors pipeline.
+- `build-ds-kit.py` : les composants `Doc / *` sont exclus du kit.
+- `ecommerce-playbook.md` : composants (`SizeGuide`, `NotifyMeForm`, `QuickAdd`, `StickyAddToCart`,
+  `FreeShippingProgress`, `MarketSelector`, `LookList`, `LoyaltyBlock`, blocs de page), états
+  (stock faible par taille, taille unique, client connecté et fidélité, header, recherche avant
+  saisie, filtres actifs), plateforme (tunnel natif, catalogue varié).
+- `naming-conventions.md` : pas de préfixe d'appareil (propriété `Viewport`), propriétés d'états
+  métier, booléens `Show` / `Has`, composants `Doc /`, contrôles de `audit-components.js`.
+- `review-rubric.md` : collecte avec `audit-components.js` et `pageId`, gravités de ses constats
+  (Focus manquant = P0), contrôles e-commerce (micro-parcours, premier écran, typologies).
+- Contrat de handoff, point 5 : états métier en propriétés, descriptions, `audit-components.js`.
+- Skills `design-review`, `figma-design-agent`, `design-team`, `ux-research-agent`, agents, modèle de
+  prompt, workflow `design-review` et `docs/architecture.md` : nouveaux référentiel et script.
+
 ## [0.11.0] - 2026-12-04
 
 Polices et RGPD.

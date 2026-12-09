@@ -67,6 +67,25 @@ s.appendChild(comp); comp.x = 80; comp.y = 120;   // coordonnées relatives à l
 `figma.combineAsVariants` exige d'être sur la page du composant : `setCurrentPageAsync(page)` avant,
 puis ranger le jeu dans sa section.
 
+## 2b. Planches documentées (styleguide lisible par le client)
+
+Les pages `Fondations` et `Composants · <Famille>` servent aussi de styleguide au client et à ses
+équipes. Sans rien ajouter de navigable :
+
+- un composant `Doc / Header` (logo du client, nom de la planche), rangé sur `Fondations` dans sa
+  section, et une instance en tête de chaque page `Fondations` et `Composants · <Famille>`, hors des
+  sections de composants ;
+- sur `Fondations`, un spécimen par style de texte (nom, police et graisse, taille, interlignage,
+  approche en %, casse) et une instance de `Doc / Swatch` par token de couleur (nom du token, HEX et
+  OKLCH, alias, note d'usage) ;
+- dans chaque section de composant, les variantes rangées en colonnes dans l'ordre des états (Default,
+  Hover, Focus ou Filled, Error avec son message, Disabled), puis la version `Tone=Inverse` posée sur
+  son fond réel.
+
+Les composants `Doc / *` ne sont jamais utilisés dans les écrans ni exportés dans le kit
+(`build-ds-kit.py` les ignore s'ils commencent par `Doc /`, à défaut les exclure de `components.json`).
+Exemple : `ecommerce-patterns.md` §7 (skill `design-team`).
+
 ## 3. Écrans : une section par parcours
 
 - Une section par parcours, nommée `<Lettre> · <Parcours>` : `A · Accueil`,
@@ -77,6 +96,11 @@ puis ranger le jeu dans sa section.
   parcours. Rien hors section sur la page `Écrans`.
 - Les frames dans une section restent des frames de premier niveau : prototype, points de départ
   (`flowStartingPoints`) et export fonctionnent normalement.
+- **Micro-parcours** (ajout rapide, ajouté au panier, guide des tailles, alerte de stock, filtres) :
+  une **section imbriquée** dans celle du parcours, nommée comme le micro-parcours
+  (`Ajout rapide`, `Alerte retour en stock`), avec une rangée par état et, dans chaque rangée, Mobile M
+  puis Laptop L côte à côte (`ecommerce-patterns.md` §1). Les superpositions sont dessinées dans des
+  frames à hauteur de viewport (`breakpoints-retina.md`).
 
 ```js
 // Ranger des frames existants dans la section de leur parcours, sans les déplacer à l'écran.

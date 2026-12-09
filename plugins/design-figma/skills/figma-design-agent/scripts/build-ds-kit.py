@@ -1000,6 +1000,8 @@ def main():
             return [_unescape(x) for x in o]
         return o
     export = _unescape(export)
+    # Composants de documentation des planches (`Doc / Header`, `Doc / Swatch`) : jamais dans le kit.
+    export["components"] = [c for c in export.get("components", []) if not re.match(r"^Doc ?/", c.get("name", ""))]
     out = args.out or os.path.dirname(os.path.abspath(args.export))
     os.makedirs(out, exist_ok=True)
     tp = os.path.join(out, "tokens.json")
